@@ -106,8 +106,8 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 
 <main id="menu" hidden><div id="gantry" class="sign">
   <h1 aria-label="Omaha"><svg viewBox="0 0 84 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M40 0 58 3 73 12 81 28 84 49 80 72 70 89 55 98 38 100 21 96 9 83 2 65 0 45 5 24 15 9 27 3Z"/><path fill="#8d8374" d="M42 14 55 17 65 27 70 44 68 64 60 79 48 87 34 86 22 78 15 62 14 43 19 26 29 17Z"/><path fill="#4a3f33" d="M43 23 54 28 61 43 60 62 51 75 38 78 27 70 21 55 23 37 32 26Z"/><path fill="#17120e" d="M43 35 51 42 54 55 47 67 36 68 29 57 31 43Z"/></svg>maha</h1>
-  <div class="exits"><button id="today">Daily levels<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="fresh">Start over<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="single">Pick a single job<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="free">Just drive around<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button></div>
-  <button class="go" id="go"><div><b></b><span></span></div><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><p id="bestr"></p>
+  <div class="exits"><button id="free">Just drive around<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button></div>
+  <button class="go" id="go"><div><b></b><span></span></div><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
 </div></main>
 <section id="daily" hidden><header><h2>Daily levels</h2><div><button id="dgar" class="back"></button><button id="dback" class="back">Back</button></div></header>
 <div id="dgrid"><div id="dcard" class="sign"><p id="dday"></p><h3 id="droute"></h3><p id="dtheme"></p><dl id="dfacts"></dl><div id="dgo"><button class="go" id="dfresh"><div><b>Fresh car</b><span></span></div><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button class="go alt" id="down"><div><b>Your car</b><span></span></div><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button></div></div>
@@ -127,13 +127,13 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 </div>
 
 <section id="shop" hidden><div id="tags"></div>
-  <div id="top"><div id="strip" class="strip"></div><div id="purse"><p>Your money</p><div id="cash"></div><div id="sstr" class="x" aria-label="Strikes"></div></div></div><button id="sq" class="back">Save and quit</button>
+  <div id="top"><div id="strip" class="strip"></div><div id="purse"><p>Your money</p><div id="cash"></div><div id="sstr" hidden></div></div></div><button id="sq" class="back">Save and quit</button>
   <div id="work"><div id="racks"><div id="slip"><canvas id="sface" width="128" height="128"></canvas><div><h3 id="slipt"></h3><p id="sline"></p></div></div><div class="hd"><h3>Repairs</h3><button id="fixall"></button></div><ul id="fix"></ul><div class="hd"><h3>Upgrades</h3></div><ul id="ups"></ul><div class="hd"><h3>Paint</h3></div><ul id="paints"></ul></div>
   <div id="next"><h3 id="nt"></h3><p id="nd"></p><p id="nw"></p><dl id="nf"></dl><button class="go" id="drive"><span></span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button></div></div>
 </section>
 
 <section id="end" class="over" hidden><div class="sign"><h2 id="et"></h2><p id="es"></p><div id="estrip" class="strip"></div><dl id="er"></dl><button class="go" id="ea"><span></span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="eb"></button></div></section>
-<section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this job</button><button id="st"></button><button id="snd"></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
+<section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this level</button><button id="st"></button><button id="snd"></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
   <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold a thumb down to go and slide it to steer. Lift it to slow down.</p></dl></div></section>
 
 <script src="js/three.min.js"></script>

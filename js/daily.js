@@ -55,7 +55,7 @@ function uiDaily() {
 }
 const LEN = {};
 function dailyUI() {
-  const on = (id, f) => $(id).addEventListener('click', f), wake = f => () => { SND.start(); f(); }; on('today', openDaily); on('dback', uiMenu); on('dfresh', wake(() => startDaily(false))); on('down', wake(() => startDaily(true))); on('dgar', wake(() => { if (!RUN) { RUN = newRun(); saveRun(); } G.shopBack = true; openShop(); }));
+  const on = (id, f) => $(id).addEventListener('click', f), wake = f => () => { SND.start(); f(); }; on('dback', uiMenu); on('dfresh', wake(() => startDaily(false))); on('down', wake(() => startDaily(true))); on('dgar', wake(() => { if (!RUN) { RUN = newRun(); saveRun(); } G.shopBack = true; openShop(); }));
   const mv = n => { const k = DY.y * 12 + DY.m + n; DY.y = Math.floor(k / 12); DY.m = k % 12; const t = today(); DY.L = level(DY.y, DY.m, DY.y === t.y && DY.m === t.m ? t.d : 1); uiDaily(); }; on('dprev', () => mv(-1)); on('dnext', () => mv(1)); $('dcal').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { DY.L = level(DY.y, DY.m, +b.dataset.d); uiDaily(); } });
   on('bday', () => { DY.month = false; board(); }); on('bmon', () => { DY.month = true; board(); }); on('bfresh', () => { DY.own = false; board(); }); on('bown', () => { DY.own = true; board(); }); $('dform').addEventListener('submit', e => { e.preventDefault(); DB.me.name = $('dname').value.trim().slice(0, 14); keepDays(); $('dname').blur(); share(); board(); }); connect();
 }
