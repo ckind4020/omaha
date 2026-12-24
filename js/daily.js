@@ -1,4 +1,4 @@
-// A new level every day, built from the date. Each month has one theme, and every level in it shares the same madness.
+// A new route every day through the same Omaha, picked from the date. Each month has one theme, and every level in it shares the same madness.
 const THEMES = [
   { n: 'The Big Freeze', w: 'Giant snowballs and hungry potholes', k: ['snowball', 'mouth', 'portal'], sky: ['snow', 'day', 'snow', 'night'], hue: 190 },
   { n: 'Hungry Streets', w: 'The potholes have teeth, and there is a fish', k: ['mouth', 'fish', 'portal', 'mouth'], sky: ['snow', 'gold', 'rain'], hue: 300 },
@@ -21,8 +21,8 @@ function today() { // the day flips at midnight in Omaha, for everybody
 const LV = {};
 function level(y, m, d) {
   const id = mkey(y, m) + '-' + pad2(d); if (LV[id]) return LV[id]; const seed = hash2(y * 372 + m * 31 + d, 4021), r = rng(seed), th = THEMES[m], ks = Object.keys(PLACES); for (let i = 0; i < 9; i++) r(); let a, b, n = 0, dist; do { a = pick(r, ks); b = pick(r, ks); dist = Math.hypot(PLACES[a].wx - PLACES[b].wx, PLACES[a].wz - PLACES[b].wz); } while (n++ < 200 && (a === b || dist < 1250 || dist > 3000));
-  const dow = new Date(Date.UTC(y, m, d)).getUTCDay(), hard = (dow + 6) % 7, bag = WORKBAG.filter(k => k !== 'jump').sort(() => r() - .5); // Monday is gentle, Sunday is not
-  return LV[id] = { id, y, m, d, mk: mkey(y, m), seed, a, b, dow, t: `${The(PLACES[a].n)} to ${PLACES[b].n}`, th, sky: pick(r, th.sky), diff: 1 + Math.round(hard / 2), zones: 3 + (hard > 2) + (hard > 4), w: ['jump', ...bag.slice(0, 4)], shut: hard > 4 ? 1 : 0, ev: th.ev, kinds: th.k, hue: th.hue, face: YEAR[(d * 5 + m) % 12].id };
+  const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+  return LV[id] = { id, y, m, d, mk: mkey(y, m), seed, a, b, dow, t: `${The(PLACES[a].n)} to ${PLACES[b].n}`, th, sky: pick(r, th.sky), diff: 2, ev: th.ev, kinds: th.k, hue: th.hue, face: YEAR[(d * 5 + m) % 12].id };
 }
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // ---------- your own scores, kept on this device. The shared board is in online.js ----------
@@ -36,7 +36,7 @@ function record(L, own, score) { const M = DB.me.m[L.mk] = DB.me.m[L.mk] || {}, 
 // ---------- running one ----------
 const DY = { L: null, y: 0, m: 0, own: false, month: false };
 function startDaily(own) {
-  const L = DY.L; if (own && !RUN) { RUN = newRun(); saveRun(); } DY.own = own; closeGarage(); G.mode = 'daily'; G.daily = { L, own }; runJob({ id: L.face, t: L.t, m: `${MONTHS[L.m]} ${L.d}`, a: L.a, b: L.b, sky: L.sky, diff: L.diff, zones: L.zones, w: L.w, shut: L.shut, ev: L.ev, kinds: L.kinds, hue: L.hue }, L.seed % 1e8); if (L.shut) G.total = G.time = Math.round(G.total * 1.25); if (own) giveCar(RUN.car); applyUps(); P.wear(P.hp);
+  const L = DY.L; if (own && !RUN) { RUN = newRun(); saveRun(); } DY.own = own; closeGarage(); G.mode = 'daily'; G.daily = { L, own }; runJob({ id: L.face, t: L.t, m: `${MONTHS[L.m]} ${L.d}`, a: L.a, b: L.b, sky: L.sky, diff: L.diff, ev: L.ev, kinds: L.kinds, hue: L.hue, mon: CITY.month(L) }, L.seed % 1e8); if (own) giveCar(RUN.car); applyUps(); P.wear(P.hp);
 }
 function dailyDone(ok, why) {
   const { L, own } = G.daily, s = G.stats, pay = ok ? payNow() : 0, extra = ok && pay && s.best >= 5 ? Math.min(60, s.best * 4) : 0, care = pay ? Math.round(P.hp * 1.5) : 0, score = pay + extra + care, old = record(L, own, score), up = Math.max(0, score - old); let sub = !ok ? (own ? 'Pete towed it home with 20% left.' : 'Fresh car, though. Go again.') : !score ? 'You got there. You did not get paid.' : old ? (up ? `You beat your ${usd(old)}.` : `Your best is still ${usd(old)}.`) : 'First run on this level.';
@@ -47,7 +47,7 @@ function dailyDone(ok, why) {
 function openDaily() { const t = today(); DY.y = t.y; DY.m = t.m; DY.L = level(t.y, t.m, t.d); DY.month = false; uiDaily(); }
 function uiDaily() {
   if (!DY.L) return openDaily(); const t = today(), L = DY.L, now = L.y === t.y && L.m === t.m && L.d === t.d, th = THEMES[DY.m]; only('daily'); document.body.classList.remove('meet'); if (window.scrollTo) window.scrollTo(0, 0);
-  $('dday').textContent = now ? `Today, ${MONTHS[L.m]} ${L.d}` : `${WD[L.dow]}, ${MONTHS[L.m]} ${L.d}`; $('droute').textContent = L.t; $('dtheme').textContent = `${L.th.n}. ${L.th.w}.`; const len = LEN[L.id] = LEN[L.id] || findPath(PLACES[L.a], PLACES[L.b]).len; $('dfacts').innerHTML = [['Trip', miles(len) + ' mi'], ['Weather', SKYN[L.sky]], ['Fare up to', usd(payFor(len))], ['Roadwork', L.zones + ' zones']].map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
+  $('dday').textContent = now ? `Today, ${MONTHS[L.m]} ${L.d}` : `${WD[L.dow]}, ${MONTHS[L.m]} ${L.d}`; $('droute').textContent = L.t; { const c = CITY.swap(CITY.month(L)); $('dtheme').textContent = `${L.th.n}. ${L.th.w}.${c ? ` New this month: ${CITY.NAME[c.in]}. Gone: ${CITY.NAME[c.out]}.` : ''}`; } const { len, way, n: works } = LEN[L.id] = LEN[L.id] || CITY.trip(L); $('dfacts').innerHTML = [['Trip', miles(way) + ' mi'], ['Weather', SKYN[L.sky]], ['Fare up to', usd(payFor(len))], ['Roadwork', works + (works === 1 ? ' zone' : ' zones')]].map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
   const bf = bestOf(DB.me, L, 0), bc = bestOf(DB.me, L, 1); $('dfresh').querySelector('span').textContent = bf ? `Your best: ${usd(bf)}` : 'Same car for everyone'; const lv = RUN ? Object.values(RUN.ups).reduce((a, b) => a + +b, 0) : 0; $('down').querySelector('span').textContent = bc ? `Your best: ${usd(bc)}` : `${RUN ? Math.round(RUN.car.hp) : 100}% condition, ${lv || 'no'} upgrade${lv === 1 ? '' : 's'}`; $('dgar').textContent = `Garage, ${usd(RUN ? RUN.cash : 60)}`;
   $('dmon').textContent = `${MONTHS[DY.m]}: ${th.n}`; $('dprev').disabled = DY.y * 12 + DY.m <= FIRST; $('dnext').disabled = DY.y * 12 + DY.m >= t.y * 12 + t.m; const days = new Date(Date.UTC(DY.y, DY.m + 1, 0)).getUTCDate(), lead = new Date(Date.UTC(DY.y, DY.m, 1)).getUTCDay(), cur = DY.y === t.y && DY.m === t.m; let h = '<i></i>'.repeat(lead);
   for (let d = 1; d <= days; d++) { const lock = cur && d > t.d, q = { mk: mkey(DY.y, DY.m), d }, b = Math.max(bestOf(DB.me, q, 0), bestOf(DB.me, q, 1)), sel = L.y === DY.y && L.m === DY.m && L.d === d; h += `<button data-d="${d}" ${lock ? 'disabled' : ''} class="${b ? 'ok' : ''}${cur && d === t.d ? ' now' : ''}${sel ? ' sel' : ''}" aria-label="${MONTHS[DY.m]} ${d}${b ? ', best ' + usd(b) : ''}${lock ? ', not open yet' : ''}"><b>${d}</b>${b ? `<span>${usd(b)}</span>` : ''}</button>`; } $('dcal').innerHTML = h;

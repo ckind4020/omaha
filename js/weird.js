@@ -59,9 +59,9 @@ class Weird {
 }` }) };
   }
   mesh(g, m, x = 0, y = 0, z = 0, par) { const o = new THREE.Mesh(this.G[g], typeof m === 'string' ? this.M[m] : m || this.mat); o.position.set(x, y, z); o.castShadow = !o.material.transparent; par.add(o); return o; }
-  begin(kinds, path, seed) {
-    this.g.clear(); this.things = []; this.caps = []; G.holes = 0; G.spin = 0; G.lift = null; G.wow = 0; if ($('pips')) $('pips').dataset.n = 0; if (!path || !kinds) return; const r = rng(seed + 91), L = path.len, early = G.mode === 'career' && RUN && RUN.i < 2, gap = early || kinds[0] === 'mouth' ? 330 : 235; let i = 0;
-    for (let d = 200 + r() * 60; d < L - 90; d += gap * (.85 + r() * .4)) { for (let e = 0; e < 60; e += 12) { const q = pathPoint(path, d + e), R = q.leg.road; if (R.hw < 3 || HZ.zoneAt(R, q.s, 34) || R.stops.some(t => t.node.arms.length > 1 && Math.abs(t.s - q.s) < 40)) continue; let k = kinds[i % kinds.length]; i++; if (k === 'portal' && d > L - 620) k = kinds[0]; if (this.last === k && k === 'coin') k = 'mouth'; this.add(k, { R, s: q.s, dir: q.leg.dir, r }); break; } }
+  begin(kinds) { this.g.clear(); this.things = []; this.caps = []; G.holes = 0; G.spin = 0; G.lift = null; G.wow = 0; if ($('pips')) $('pips').dataset.n = 0; this.kinds = kinds; }
+  fill(c, r) { // two fixed spots on every stretch of street; the month decides what is standing there
+    if (!this.kinds || c.R.hw < 3) return; for (let j = 0; j < 2; j++) { const s = c.s0 + (j + .15 + r() * .7) * (c.s1 - c.s0) / 2, dir = r() < .5 ? 1 : -1, q = rng(r() * 1e9 | 0); if (HZ.zoneAt(c.R, s, 34) || CITY.clear(c.R, s, 60) || c.R.stops.some(t => t.node.arms.length > 1 && Math.abs(t.s - s) < 40)) continue; this.add(this.kinds[(c.id * 2 + j) % this.kinds.length], { R: c.R, s, dir, r: q }); }
   }
   add(k, o) {
     const g = new THREE.Group(), n = o.R.lanes, r = o.r, a = { k, g, R: o.R, s: o.s, dir: o.dir, t: 0, cd: 0, on: 0, ph: r() * 6, lat: o.dir * (.25 + 3.5 * (Math.floor(r() * n) + .5)), rad: 2 }; if (n === 1) a.lat = o.dir * 2; this.g.add(g); g.visible = false; this.things.push(a); const m = (u, v, x = 0, y = 0, z = 0) => this.mesh(u, v, x, y, z, g);
