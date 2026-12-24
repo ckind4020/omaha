@@ -98,6 +98,7 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 @media(max-height:520px){#gantry{margin-bottom:26px;padding:22px 28px 20px;width:min(640px,86vw);display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:center}#gantry h1{font-size:62px}.exits{margin:0;grid-row:1/3;grid-column:2}.exits button{min-height:46px;font-size:19px}#go{padding:13px 16px 9px}#go b{font-size:21px}#go span{font-size:13.500px}#go .ar{display:none}#bestr{display:none}.over .sign{padding:22px 26px 18px;width:min(700px,100%)}.over h2{font-size:30px}#pause .exits{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:6px 0 10px}#pause .exits button{min-height:44px;font-size:17px}#pause .go{min-height:50px;padding:12px 18px 8px;font-size:19px}#how{margin-top:10px;font-size:14px}#es{font-size:15px;margin:5px 0 9px}#er{margin:9px 0 11px}#er dd{font-size:24px}#eb{min-height:44px;margin-top:3px}}
 @media(max-height:620px) and (min-width:861px){#msg{padding:9px 16px 6px}#msg b{font-size:19px}#msg span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.exits i{font-style:normal;font-size:.8em;line-height:1;padding:.42em .7em .26em;border-radius:7px;background:rgba(0,0,0,.28)}[data-snd] i{min-width:3.1em;text-align:center}[data-snd][aria-checked=true] i{background:var(--yellow);color:var(--black)}#st:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -106,7 +107,7 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 
 <main id="menu" hidden><div id="gantry" class="sign">
   <h1 aria-label="Omaha"><svg viewBox="0 0 84 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M40 0 58 3 73 12 81 28 84 49 80 72 70 89 55 98 38 100 21 96 9 83 2 65 0 45 5 24 15 9 27 3Z"/><path fill="#8d8374" d="M42 14 55 17 65 27 70 44 68 64 60 79 48 87 34 86 22 78 15 62 14 43 19 26 29 17Z"/><path fill="#4a3f33" d="M43 23 54 28 61 43 60 62 51 75 38 78 27 70 21 55 23 37 32 26Z"/><path fill="#17120e" d="M43 35 51 42 54 55 47 67 36 68 29 57 31 43Z"/></svg>maha</h1>
-  <div class="exits"><button id="free">Just drive around<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button></div>
+  <div class="exits"><button id="free">Just drive around<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button></div>
   <button class="go" id="go"><div><b></b><span></span></div><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
 </div></main>
 <section id="daily" hidden><header><h2>Daily levels</h2><div><button id="dgar" class="back"></button><button id="dback" class="back">Back</button></div></header>
@@ -133,29 +134,29 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 </section>
 
 <section id="end" class="over" hidden><div class="sign"><h2 id="et"></h2><p id="es"></p><div id="estrip" class="strip"></div><dl id="er"></dl><button class="go" id="ea"><span></span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="eb"></button></div></section>
-<section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this level</button><button id="st"></button><button id="snd"></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
+<section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this level</button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button><button id="st">Radio<i></i></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
   <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold a thumb down to go and slide it to steer. Lift it to slow down.</p></dl></div></section>
 
 <script src="js/three.min.js"></script>
-<script src="js/map.js?v=4"></script>
-<script src="js/tex.js?v=4"></script>
-<script src="js/city.js?v=4"></script>
-<script src="js/carbody.js?v=4"></script>
-<script src="js/hero.js?v=4"></script>
-<script src="js/cars.js?v=4"></script>
-<script src="js/hazards.js?v=4"></script>
-<script src="js/works.js?v=4"></script>
-<script src="js/weird.js?v=4"></script>
-<script src="js/events.js?v=4"></script>
-<script src="js/omaha.js?v=4"></script>
-<script src="js/audio.js?v=4"></script>
-<script src="js/customer.js?v=4"></script>
-<script src="js/year.js?v=4"></script>
-<script src="js/garage.js?v=4"></script>
-<script src="js/daily.js?v=4"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/main.js?v=4"></script>
-<script src="js/online.js?v=4"></script>
+<script src="js/map.js?v=5"></script>
+<script src="js/tex.js?v=5"></script>
+<script src="js/city.js?v=5"></script>
+<script src="js/carbody.js?v=5"></script>
+<script src="js/hero.js?v=5"></script>
+<script src="js/cars.js?v=5"></script>
+<script src="js/hazards.js?v=5"></script>
+<script src="js/works.js?v=5"></script>
+<script src="js/weird.js?v=5"></script>
+<script src="js/events.js?v=5"></script>
+<script src="js/omaha.js?v=5"></script>
+<script src="js/audio.js?v=5"></script>
+<script src="js/customer.js?v=5"></script>
+<script src="js/year.js?v=5"></script>
+<script src="js/garage.js?v=5"></script>
+<script src="js/daily.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
+<script src="js/online.js?v=5"></script>
 <script>boot().then(openLink)</script>
 </body>
 </html>

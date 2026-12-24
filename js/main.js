@@ -10,8 +10,8 @@ const SKY = {
 const G = { ups: {}, state: 'load', view: 3, t: 0, time: 0, total: 0, trip: null, mode: 'trip', nav: null, known: new Set(), combo: 0, comboT: 0, best: {}, stats: null, auto: false, q: 2 };
 let R, scene, cam, mirCam, sun, hemi, sky, P, T, HZ, PM, skyNow = 'day', trees, beacon, chev, parts, skids, drops;
 const VIEWS = ['Driver seat', 'Chase', 'Hood', 'Overhead'], VORDER = [3, 1, 0, 2];
-try { G.best = JSON.parse(localStorage.getItem('omaha-best') || '{}'); const o = JSON.parse(localStorage.getItem('omaha-set') || '{}'); G.view = o.vv === 2 && o.view >= 0 && o.view < 4 ? o.view : 3; if (o.st >= 0) SND.station = o.st; if (o.on === false) SND.on = false; } catch { }
-const save = () => { try { localStorage.setItem('omaha-best', JSON.stringify(G.best)); localStorage.setItem('omaha-set', JSON.stringify({ vv: 2, view: G.view, st: SND.station, on: SND.on })); } catch { } };
+try { G.best = JSON.parse(localStorage.getItem('omaha-best') || '{}'); const o = JSON.parse(localStorage.getItem('omaha-set') || '{}'); G.view = o.vv === 2 && o.view >= 0 && o.view < 4 ? o.view : 3; if (o.st >= 0) SND.station = o.st % 3; if (o.on === false) SND.on = false; if (o.mu === false || o.mu === undefined && (o.on === false || o.st === 3)) SND.music = false; } catch { }
+const save = () => { try { localStorage.setItem('omaha-best', JSON.stringify(G.best)); localStorage.setItem('omaha-set', JSON.stringify({ vv: 2, view: G.view, st: SND.station, on: SND.on, mu: SND.music })); } catch { } };
 
 // ---------- boot ----------
 const step = (p, t) => { $('bar').style.width = p + '%'; $('loadt').textContent = t; return new Promise(r => setTimeout(r, 16)); };
