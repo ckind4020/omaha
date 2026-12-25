@@ -42,13 +42,13 @@ const monthOf = (row, mk, own) => { const o = row && row.m && row.m[mk]; let n =
 function record(L, own, score) { const M = DB.me.m[L.mk] = DB.me.m[L.mk] || {}, e = M[L.d] = { f: 0, c: 0, ...M[L.d] }, k = own ? 'c' : 'f', old = num(e[k]); if (score > old) { e[k] = score; keepDays(); share(); } return old; }
 // ---------- running one ----------
 const DY = { L: null, y: 0, m: 0, own: false, month: false };
-function startDaily(own, again) {
-  const L = DY.L; if (own && !RUN) { RUN = newRun(); saveRun(); } DY.own = own; closeGarage(); G.mode = 'daily'; G.daily = { L, own }; T.max = CITY.cars(L); runJob({ id: L.face, t: L.t, m: `${MONTHS[L.m]} ${L.d}`, a: L.a, b: L.b, sky: L.sky, diff: L.diff, ev: L.ev, kinds: L.kinds, hue: L.hue, mon: CITY.month(L), mo: L.m, hard: L.hard }, L.seed % 1e8); G.total = G.time = Math.round(G.total * (1.08 - .035 * L.hard)); if (own) giveCar(RUN.car); applyUps(); P.wear(P.hp); if (!again) PRE.show();
+function startDaily(own) {
+  const L = DY.L; if (own && !RUN) { RUN = newRun(); saveRun(); } DY.own = own; closeGarage(); G.mode = 'daily'; G.daily = { L, own }; T.max = CITY.cars(L); runJob({ id: L.face, t: L.t, m: `${MONTHS[L.m]} ${L.d}`, a: L.a, b: L.b, sky: L.sky, diff: L.diff, ev: L.ev, kinds: L.kinds, hue: L.hue, mon: CITY.month(L), mo: L.m, hard: L.hard }, L.seed % 1e8); G.total = G.time = Math.round(G.total * (1.08 - .035 * L.hard)); if (own) giveCar(RUN.car); applyUps(); P.wear(P.hp); PRE.show();
 }
 function dailyDone(ok, why) {
   const { L, own } = G.daily, s = G.stats, pay = ok ? payNow() : 0, extra = ok && pay && s.best >= 5 ? Math.min(60, s.best * 4) : 0, care = pay ? Math.round(P.hp * 1.5) : 0, score = pay + extra + care, old = record(L, own, score), up = Math.max(0, score - old); let sub = !ok ? (own ? 'Pete towed it home with 20% left.' : 'Go again.') : !score ? 'You got there. You did not get paid.' : old ? (up ? `You beat your ${usd(old)}.` : `Your best is still ${usd(old)}.`) : 'First run on this level.';
   if (own) { takeCar(); if (RUN.car.hp < 20) RUN.car.hp = 20; RUN.cash += up; if (up) sub += old ? ` The extra ${usd(up)} is yours.` : ` ${usd(up)} is yours.`; saveRun(); } const R0 = ranks(L, own, false), i = R0.findIndex(r => r.me), rows = [['Fare', usd(pay)], ['Dodging', usd(extra)], [`Car, ${Math.round(Math.max(0, P.hp))}% left`, usd(care)], ['Place', score && i >= 0 && DB.st === 'on' ? `${i + 1} of ${R0.length}` : 'None yet']]; if (DB.st !== 'on') rows.pop();
-  document.body.classList.remove('meet'); $('estrip').innerHTML = ''; uiEnd(ok ? usd(score) : 'The road won', sub, rows, [ok ? 'Beat that' : 'Try again', () => startDaily(own, true)], [own ? 'Levels and garage' : 'Back to the levels', () => { attract(); uiDaily(); }], ok && score ? 'won' : 'lost'); G.state = 'over';
+  document.body.classList.remove('meet'); $('estrip').innerHTML = ''; uiEnd(ok ? usd(score) : 'The road won', sub, rows, [ok ? 'Beat that' : 'Try again', () => startDaily(own)], [own ? 'Levels and garage' : 'Back to the levels', () => { attract(); uiDaily(); }], ok && score ? 'won' : 'lost'); G.state = 'over';
 }
 // ---------- the screen ----------
 function openDaily() { const t = today(); DY.y = t.y; DY.m = t.m; DY.L = level(t.y, t.m, t.d); DY.month = false; uiDaily(); }
