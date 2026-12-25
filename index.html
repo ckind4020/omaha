@@ -57,14 +57,14 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 .meet #hud>*:not(#talk){display:none!important}#talk{position:absolute;z-index:3;left:var(--sl);bottom:var(--sb);width:min(58vw,780px);background:var(--m);border-radius:20px;box-shadow:inset 0 0 0 5px var(--m),inset 0 0 0 9px #fff;padding:32px 36px 25px;pointer-events:auto;cursor:pointer;animation:tk .2s}#who{font-size:22px;font-weight:800}#line{font-weight:900;font-size:clamp(30px,4.6vw,62px);line-height:1.02;margin:6px 0 16px;text-wrap:balance}#paid{display:inline-block;font-weight:900;font-size:26px;line-height:1;background:var(--yellow);color:var(--black);border-radius:10px;padding:14px 17px 9px}#talk.mad{animation:mad .09s 14 alternate}@keyframes tk{from{transform:translateY(40px);opacity:0}}@keyframes mad{from{transform:translate(-5px,2px) rotate(-.6deg)}to{transform:translate(5px,-2px) rotate(.6deg)}}
 
 /* touch: a wheel under one thumb, pedals under the other */
-#pads{display:none}.touch #pads{display:block}#steer{position:absolute;left:0;bottom:0;width:100vw;height:66vh;pointer-events:auto;touch-action:none}#ring{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 4px);width:132px;height:132px}#knob{display:block;width:132px;height:132px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}#ring span{position:absolute;left:0;right:0;top:31px;text-align:center;font-weight:800;font-size:15px;line-height:1;text-shadow:0 1px 4px #000,0 0 8px #000}#steer.on #ring{opacity:.7}#steer.on #ring span{display:none}
-#pads button{position:absolute;z-index:2;touch-action:none;border-radius:16px;font-weight:900;text-align:center;line-height:1;padding-top:5px;right:var(--sr);width:112px;box-shadow:0 5px 16px rgba(0,0,0,.4)}#bbrake{bottom:var(--sb);height:112px;background:var(--red);font-size:23px}#bhand{bottom:calc(var(--sb) + 122px);height:70px;background:var(--asphalt);font-size:20px}#pads button:active{transform:scale(.95)}
-.touch #mapw,.touch.dash #mapw{left:calc(var(--sl) + 146px);width:166px}.touch #job{padding:6px 9px 2px}.touch #job>div:first-child{font-size:14px}.touch #job .x span{display:none}.touch #job .x i{width:19px;height:19px;font-size:13px;padding-top:4px}
-.touch #meter{top:var(--st);left:var(--sl);right:auto;bottom:auto;width:212px;padding:9px 12px 5px}.touch #mood{width:42px;height:42px}.touch #pay{font-size:39px}.touch #fbar{height:8px;margin:4px 0 5px}.touch #srow{font-size:14px}.touch #mph{font-size:18px}.touch #cond svg{width:36px;height:20px}.touch #streak{right:auto;left:0;bottom:auto;top:calc(100% + 7px);font-size:15px;padding:7px 11px 3px}.touch #msg{bottom:calc(var(--sb) + 4px);left:calc(50% + 100px);max-width:calc(100vw - 480px)}.touch #msg b{font-size:20px}.touch #msg span{font-size:15px}
+#pads{display:none}.touch #pads{display:block}#steer{position:absolute;left:0;bottom:0;width:100vw;height:66vh;pointer-events:auto;touch-action:none}#ring{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 4px);width:132px;height:132px}#knob{display:block;width:132px;height:132px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}#ring span{position:absolute;left:0;right:0;top:31px;text-align:center;font-weight:800;font-size:15px;line-height:1;text-shadow:0 1px 4px #000,0 0 8px #000}#steer.on #ring{opacity:.7}#steer.on #ring span{display:none}
+#pads button{position:absolute;z-index:2;touch-action:none;border-radius:16px;font-weight:900;text-align:center;line-height:1;padding-top:5px;left:var(--sl);width:112px;box-shadow:0 5px 16px rgba(0,0,0,.4)}#bbrake{bottom:var(--sb);height:112px;background:var(--red);font-size:23px}#bhand{bottom:calc(var(--sb) + 122px);height:70px;background:var(--asphalt);font-size:20px}#pads button:active{transform:scale(.95)}
+.touch #mapw,.touch.dash #mapw{left:calc(var(--sl) + 124px);width:166px}.touch #job{padding:6px 9px 2px}.touch #job>div:first-child{font-size:14px}.touch #job .x span{display:none}.touch #job .x i{width:19px;height:19px;font-size:13px;padding-top:4px}
+.touch #meter{top:var(--st);left:var(--sl);right:auto;bottom:auto;width:212px;padding:9px 12px 5px}.touch #mood{width:42px;height:42px}.touch #pay{font-size:39px}.touch #fbar{height:8px;margin:4px 0 5px}.touch #srow{font-size:14px}.touch #mph{font-size:18px}.touch #cond svg{width:36px;height:20px}.touch #streak{right:auto;left:0;bottom:auto;top:calc(100% + 7px);font-size:15px;padding:7px 11px 3px}.touch #msg{bottom:calc(var(--sb) + 4px);left:calc(50% + 78px);max-width:calc(100vw - 480px)}.touch #msg b{font-size:20px}.touch #msg span{font-size:15px}
 @media(max-width:1000px){#nav b{font-size:22px}#nav span{font-size:16px}#arrow{width:38px;height:38px}#nav{padding:11px 18px 8px 13px;gap:11px}}
 @media(max-width:1000px) and (min-width:601px){#nav{left:calc(50% + 40px)}}
-@media(max-width:600px){#nav,.touch #nav{left:var(--sl);transform:none;max-width:calc(100vw - 160px)}#nav b{overflow:hidden;text-overflow:ellipsis}#meter,.touch #meter{top:calc(var(--st) + 92px);bottom:auto;left:var(--sl);right:var(--sr);width:auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 14px;padding:8px 12px 5px}.touch #mood{width:38px;height:38px}#mrow{gap:9px}#pay,.touch #pay{font-size:31px}.touch #meter.k #pay{font-size:26px}.touch #fbar{margin:0 0 3px;height:10px}#srow{gap:12px}#srow #cond svg{display:none}.touch #mapw,.touch.dash #mapw{left:var(--sl);bottom:calc(var(--sb) + 146px);width:158px}.touch #msg,#msg{left:calc(var(--sl) + 168px);right:var(--sr);transform:none;max-width:none;bottom:calc(var(--sb) + 204px);padding:10px 12px 6px;animation:none}.touch #msg b{font-size:18px}.touch #msg span{font-size:14px}#talk{width:calc(100vw - var(--sl) - var(--sr));padding:27px 26px 21px}#line{font-size:33px}}
-@media(max-height:480px){#talk{padding:22px 26px 16px}#line{font-size:30px;margin:3px 0 10px}#paid{font-size:20px;padding:10px 13px 6px}#ring,#knob{width:120px;height:120px}.touch #mapw,.touch.dash #mapw{width:142px;left:calc(var(--sl) + 132px)}#bbrake{height:96px}#bhand{bottom:calc(var(--sb) + 105px);height:62px}.touch #msg{left:auto;right:var(--sr);bottom:auto;top:calc(var(--st) + 60px);transform:none;animation:none;max-width:236px;padding:10px 13px 6px}.touch #msg b{font-size:18px}.touch #msg span{font-size:14px}.touch #job>div:first-child{flex-wrap:wrap;gap:0 10px}.touch #goal{flex:1 0 100%}}
+@media(max-width:600px){#nav,.touch #nav{left:var(--sl);transform:none;max-width:calc(100vw - 160px)}#nav b{overflow:hidden;text-overflow:ellipsis}#meter,.touch #meter{top:calc(var(--st) + 92px);bottom:auto;left:var(--sl);right:var(--sr);width:auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 14px;padding:8px 12px 5px}.touch #mood{width:38px;height:38px}#mrow{gap:9px}#pay,.touch #pay{font-size:31px}.touch #meter.k #pay{font-size:26px}.touch #fbar{margin:0 0 3px;height:10px}#srow{gap:12px}#srow #cond svg{display:none}.touch #mapw,.touch.dash #mapw{left:auto;right:var(--sr);bottom:calc(var(--sb) + 146px);width:158px}.touch #msg,#msg{left:var(--sl);right:calc(var(--sr) + 168px);transform:none;max-width:none;bottom:calc(var(--sb) + 204px);padding:10px 12px 6px;animation:none}.touch #msg b{font-size:18px}.touch #msg span{font-size:14px}#talk{width:calc(100vw - var(--sl) - var(--sr));padding:27px 26px 21px}#line{font-size:33px}}
+@media(max-height:480px){#talk{padding:22px 26px 16px}#line{font-size:30px;margin:3px 0 10px}#paid{font-size:20px;padding:10px 13px 6px}#ring,#knob{width:120px;height:120px}.touch #mapw,.touch.dash #mapw{width:142px;left:calc(var(--sl) + 124px)}#bbrake{height:96px}#bhand{bottom:calc(var(--sb) + 105px);height:62px}.touch #msg{left:auto;right:var(--sr);bottom:auto;top:calc(var(--st) + 60px);transform:none;animation:none;max-width:236px;padding:10px 13px 6px}.touch #msg b{font-size:18px}.touch #msg span{font-size:14px}.touch #job>div:first-child{flex-wrap:wrap;gap:0 10px}.touch #goal{flex:1 0 100%}}
 
 /* Pete's shop */
 #shop{position:fixed;inset:0;--w:min(480px,44vw)}#tags button{position:absolute;left:0;top:0;margin:-22px 0 0 -34px;min-width:68px;min-height:44px;padding:4px 12px 0;border-radius:10px;background:var(--yellow);color:var(--black);font-weight:900;font-size:19px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}#tags .bad{background:var(--red);color:#fff}#tags button:disabled{background:#596267;color:#e4e9eb}#tags .far{opacity:.25}
@@ -141,35 +141,35 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 
 <section id="end" class="over" hidden><div class="sign"><h2 id="et"></h2><p id="es"></p><div id="estrip" class="strip"></div><dl id="er"></dl><button class="go" id="ea"><span></span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="eb"></button></div></section>
 <section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this level</button><button role="switch" data-safe id="psafe" aria-checked="true">Damage<i>On</i></button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button><button id="st">Radio<i></i></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
-  <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold a thumb down to go and slide it to steer. Lift it to slow down. Hold Drift while you steer to slide. A long drift earns a boost.</p></dl><p class="osm">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p></div></section>
+  <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold your right thumb down to go and slide it to steer. Lift it to slow down. Your left thumb brakes and drifts. Hold Drift while you steer to slide. A long drift earns a boost.</p></dl><p class="osm">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p></div></section>
 
 <script src="js/three.min.js"></script>
-<script src="js/roads.js?v=22"></script>
-<script src="js/land.js?v=22"></script>
-<script src="js/map.js?v=22"></script>
-<script src="js/tex.js?v=22"></script>
-<script src="js/city.js?v=22"></script>
-<script src="js/carbody.js?v=22"></script>
-<script src="js/hero.js?v=22"></script>
-<script src="js/cars.js?v=22"></script>
-<script src="js/hazards.js?v=22"></script>
-<script src="js/works.js?v=22"></script>
-<script src="js/weird.js?v=22"></script>
-<script src="js/events.js?v=22"></script>
-<script src="js/omaha.js?v=22"></script>
-<script src="js/town.js?v=22"></script>
-<script src="js/streets.js?v=22"></script>
-<script src="js/side.js?v=22"></script>
-<script src="js/audio.js?v=22"></script>
-<script src="js/customer.js?v=22"></script>
-<script src="js/year.js?v=22"></script>
-<script src="js/garage.js?v=22"></script>
-<script src="js/daily.js?v=22"></script>
-<script src="js/boost.js?v=22"></script>
-<script src="js/route.js?v=22"></script>
-<script src="js/ui.js?v=22"></script>
-<script src="js/main.js?v=22"></script>
-<script src="js/online.js?v=22"></script>
+<script src="js/roads.js?v=23"></script>
+<script src="js/land.js?v=23"></script>
+<script src="js/map.js?v=23"></script>
+<script src="js/tex.js?v=23"></script>
+<script src="js/city.js?v=23"></script>
+<script src="js/carbody.js?v=23"></script>
+<script src="js/hero.js?v=23"></script>
+<script src="js/cars.js?v=23"></script>
+<script src="js/hazards.js?v=23"></script>
+<script src="js/works.js?v=23"></script>
+<script src="js/weird.js?v=23"></script>
+<script src="js/events.js?v=23"></script>
+<script src="js/omaha.js?v=23"></script>
+<script src="js/town.js?v=23"></script>
+<script src="js/streets.js?v=23"></script>
+<script src="js/side.js?v=23"></script>
+<script src="js/audio.js?v=23"></script>
+<script src="js/customer.js?v=23"></script>
+<script src="js/year.js?v=23"></script>
+<script src="js/garage.js?v=23"></script>
+<script src="js/daily.js?v=23"></script>
+<script src="js/boost.js?v=23"></script>
+<script src="js/route.js?v=23"></script>
+<script src="js/ui.js?v=23"></script>
+<script src="js/main.js?v=23"></script>
+<script src="js/online.js?v=23"></script>
 <script>boot().then(openLink)</script>
 </body>
 </html>

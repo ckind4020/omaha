@@ -209,11 +209,11 @@ function world(dt, inp) {
 }
 
 // ---------- input ----------
-const K = {}, TCH = { steer: 0, down: 0, brake: 0, hand: 0, two: 0 }; let touchMode = false;
+const K = {}, TCH = { steer: 0, down: 0, brake: 0, hand: 0, hold: 0 }; let touchMode = false;
 function input() {
-  let st = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), gas = K.ArrowUp || K.KeyW ? 1 : 0, br = K.ArrowDown || K.KeyS ? 1 : 0, hand = !!K.Space; if (st) { K.hold = Math.min(1, (K.hold || 0) + .045); st *= .5 + .5 * K.hold; } else K.hold = 0; /* a tap nudges, a hold turns */ if (touchMode) { if (TCH.steer) st = TCH.steer; br = br || TCH.brake; hand = hand || !!TCH.hand; gas = gas || (br ? 0 : TCH.down ? 1 : 0); }
+  let st = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), gas = K.ArrowUp || K.KeyW ? 1 : 0, br = K.ArrowDown || K.KeyS ? 1 : 0, hand = !!K.Space; if (st) { K.hold = Math.min(1, (K.hold || 0) + .045); st *= .5 + .5 * K.hold; } else K.hold = 0; /* a tap nudges, a hold turns */ if (touchMode) { if (TCH.steer) st = TCH.steer; br = br || TCH.brake; hand = hand || !!TCH.hand; gas = gas || (br ? 0 : TCH.down || G.t < TCH.hold ? 1 : 0); /* a thumb that slips or shifts its grip keeps the gas for a blink */ }
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected && g.axes.length > 1) : null; if (gp) { const a = gp.axes[0]; if (Math.abs(a) > .12) st = Math.sign(a) * ((Math.abs(a) - .12) / .88) ** 1.4; const b = i => gp.buttons[i] ? gp.buttons[i].value : 0; gas = Math.max(gas, b(7), b(0)); br = Math.max(br, b(6)); hand = hand || b(1) > .5 || b(5) > .5; const e = (i, f) => { const on = b(i) > .5; if (on && !G['gp' + i]) f(); G['gp' + i] = on; }; e(3, nextView); e(2, () => SND.horn()); e(9, pauseToggle); }
-  return { steer: st, gas, brake: br, hand, coast: touchMode && !gas && !br ? 7 : 0 }; // thumb off the screen: the car rolls to a stop
+  return { steer: st, gas, brake: br, hand, coast: touchMode && !gas && !br ? 4.5 : 0 }; // thumb off the screen: the car rolls to a stop
 }
 
 // ---------- camera ----------
