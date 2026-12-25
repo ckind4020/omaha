@@ -20,7 +20,7 @@ function today() { // the day flips at midnight in Omaha, for everybody
 }
 const LV = {};
 const WEEK = {}, ROUGH = ['Easy', 'Easy', 'Medium', 'Medium', 'Hard', 'Hard', 'Brutal'];
-function route(y, m, d) { const r = rng(hash2(y * 372 + m * 31 + d, 4021)), ks = Object.keys(PLACES); for (let i = 0; i < 9; i++) r(); let a, b, n = 0, dist; do { a = pick(r, ks); b = pick(r, ks); dist = Math.hypot(PLACES[a].wx - PLACES[b].wx, PLACES[a].wz - PLACES[b].wz); } while (n++ < 200 && (a === b || dist < 1250 || dist > 3000)); return { a, b }; }
+function route(y, m, d) { const r = rng(hash2(y * 372 + m * 31 + d, 4021)), ks = Object.keys(PLACES); for (let i = 0; i < 9; i++) r(); let a, b, n = 0, dist; do { a = pick(r, ks); b = pick(r, ks); dist = Math.hypot(PLACES[a].wx - PLACES[b].wx, PLACES[a].wz - PLACES[b].wz); } while (n++ < 200 && (a === b || dist < 1150 || dist > 2600)); return { a, b }; }
 // The day's car: the same for everyone, a little different every day. Now and then somebody hands you a good one.
 function dayCar(y, m, d) {
   const n = Math.round(Date.UTC(y, m, d) / 864e5), at = k => rng(hash2(k, 8117)), col = k => Math.floor(at(k)() * PAINT.length), r = at(n); r(); let paint = col(n); if (paint === col(n - 1)) paint = (paint + 3) % PAINT.length; const q = r(), body = q < .4 ? 0 : 1 + Math.floor((q - .4) / .2001), ups = {}, ks = Object.keys(UPS), p = r(); let left = p < .3 ? 0 : p < .62 ? 1 : p < .86 ? 2 : p < .95 ? 4 : 8; while (left > 0) { const k = pick(r, ks); if ((ups[k] || 0) < 3) { ups[k] = (ups[k] || 0) + 1; left--; } } return { paint, body, ups };

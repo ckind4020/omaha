@@ -1,6 +1,6 @@
 // Omaha street grid. Coordinates are in real miles from 72nd & Dodge
 // (x = miles east, y = miles north), squeezed so one map mile = S metres.
-const S = 560;
+const S = 1000;
 
 const ROAD_DEFS = [
   // name, lanes each way, points [x,y], options. Traced from OpenStreetMap, (c) OpenStreetMap contributors, ODbL.
@@ -279,6 +279,12 @@ const PLACES = {
   eppley: { n: 'Eppley Airfield', x: 6.37, y: 2.62 }, station: { n: 'the Durham', x: 4.91, y: -.66 },
   lst: { n: '84th & L', x: -.92, y: -3.27 }, village: { n: '168th & Dodge', x: -7.95, y: .24 },
   north: { n: '30th & Ames', x: 3.5, y: 2.68 }, memorial: { n: 'Memorial Park', x: 1.12, y: 0 },
+  creighton: { n: 'Creighton', x: 3.98, y: .42 }, hanscom: { n: 'Hanscom Park', x: 3.2, y: -1.25 },
+  miller: { n: 'Miller Park', x: 3.5, y: 3.8 }, field: { n: 'Field Club', x: 2.99, y: -1.45 },
+  rockbrook: { n: 'Rockbrook', x: -2.72, y: -1.66 }, millard: { n: 'Millard', x: -5, y: -3.5 },
+  maple90: { n: '90th & Maple', x: -1.5, y: 1.62 }, maple120: { n: '120th & Maple', x: -4, y: 2.1 },
+  center132: { n: '132nd & Center', x: -5, y: -1.6 }, lake24: { n: '24th & Lake', x: 3.98, y: 1.38 },
+  little: { n: 'Little Italy', x: 4.91, y: -1.15 },
 };
 for (const k in PLACES) { const p = PLACES[k]; p.id = k; const h = nearRoad(p.x * S, -p.y * S); p.road = h.road; p.s = h.s; const q = h.road.at(h.s); p.wx = q.x; p.wz = q.z; }
 

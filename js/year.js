@@ -33,7 +33,7 @@ function jobAt(i) {
   return { ...base, id: 'y' + i, a, b, t: base.ev ? base.t : 'To ' + PLACES[b].n, d: base.ev ? base.d : 'Year ' + (y + 1) + '. Same city, worse roads.', diff: Math.min(5, base.diff + y), zones: base.zones + y, shut: Math.min(2, base.shut + (y > 1)) };
 }
 // the fare starts high and drains; at the par pace you arrive with a bit under half of it
-const payFor = len => Math.round((250 + len / S * 118) / 5) * 5;
+const payFor = len => Math.round((250 + len / 560 * 118) / 5) * 5;
 const fareLeft = () => G.job ? clamp(1 - (G.total - G.time) / (G.total * 1.42), 0, 1) : 1;
 const payNow = () => G.job && fareLeft() > 0 ? Math.max(0, Math.round(G.job.pay * fareLeft()) - (G.fine || 0) + (G.found || 0)) : 0;
 const payColor = () => { const m = moodAt(fareLeft()); return m < 2 ? '#8df0b4' : m < 4 ? '#ffc04a' : '#ff6a4a'; };

@@ -99,7 +99,7 @@ function boardAtlas() {
 }
 // street-name blades: one row per road, white on green like the real ones
 function nameAtlas() {
-  return cnv(1024, 2048, g => {
+  return cnv(1024, 4096, g => {
     g.textBaseline = 'middle'; g.textAlign = 'center';
     ROADS.forEach((r, i) => { const x = (i % 2) * 512, y = (i >> 1) * 112; g.fillStyle = '#0b6b3f'; g.fillRect(x, y, 512, 112); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(x + 8, y + 8, 496, 96); g.fillStyle = '#fff'; let f = 72; do { g.font = `700 ${f}px Overpass,Arial`; f -= 3; } while (g.measureText(r.name).width > 460); g.fillText(r.name, x + 256, y + 60); });
   });
@@ -120,6 +120,7 @@ function stripes(a, b, w = 256, h = 64) { return cnv(w, h, g => { g.fillStyle = 
 function buildTextures() {
   TEX.road = { 1: tex(paintBrickRoad()), 2: tex(paintRoad(2, 7.8)), 3: tex(paintRoad(3, 11.3)) }; TEX.road1 = tex(paintRoad(1, 6.2));
   const r = rng(21);
+  TEX.sideS = tex(cnv(512, 512, g => { g.drawImage(IMG.concrete, 0, 0, 512, 512); g.fillStyle = 'rgba(74,72,70,.52)'; g.fillRect(0, 0, 512, 512); g.globalAlpha = .55; g.globalCompositeOperation = 'multiply'; g.drawImage(IMG.asphalt, 0, 0, 512, 512); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const r = rng(91); g.strokeStyle = 'rgba(28,27,26,.6)'; g.lineWidth = 2.2; for (let i = 0; i < 5; i++) { let x = r() * 512, y = r() * 512; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) g.lineTo(x += (r() - .5) * 70, y += (r() - .35) * 60); g.stroke(); } }));
   TEX.det = tex(IMG.asphalt, true, false); TEX.detN = tex(IMG.asphalt_n, true, false); TEX.crk = tex(IMG.cracks, true, false); TEX.grass = tex(IMG.grass); TEX.conc = tex(IMG.concrete); TEX.leaf = tex(IMG.leaves, false);
   TEX.brickNrm = tex(cnv(1024, 1024, g => { tiled(g, IMG.brick_n, 1024, 1024, 512); g.fillStyle = 'rgb(128,128,255)'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) g.fillRect(i * 256 + 58, j * 256 + 28, 140, 200); }), true, false);
   TEX.joint = tex(cnv(512, 512, g => { g.fillStyle = '#7d7a74'; g.fillRect(0, 0, 512, 512); return; g.fillStyle = '#575755'; g.fillRect(0, 0, 512, 512); speckle(g, 512, 512, 16000, ['#4b4b4a', '#6b6a67', '#525250', '#77756f', '#3f3f3f'], r, 2.4); for (let i = 0; i < 16; i++) { let x = r() * 512, y = r() * 512, a = r() * 7; g.strokeStyle = 'rgba(14,14,16,.8)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) { a += (r() - .5); x += Math.cos(a) * 15; y += Math.sin(a) * 15; g.lineTo(x, y); } g.stroke(); } }));
