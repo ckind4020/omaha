@@ -40,15 +40,15 @@ const CITY = {
   },
   near(now) { // only the streets around you are awake
     if (!this.parts || !now && G.t - this.nt < .25 && Math.hypot(P.x - this.px, P.z - this.pz) < 60) return; this.nt = G.t; this.px = P.x; this.pz = P.z;
-    for (const s of this.site) s.me.visible = Math.hypot(s.x - P.x, s.z - P.z) < 520;
+    for (const s of this.site) s.me.visible = Math.hypot(s.x - P.x, s.z - P.z) < (G.lite ? 300 : 520);
     for (const c of this.parts) { const d = Math.hypot(c.x - P.x, c.z - P.z) - c.h, on = this.on.get(c.id); if (!on && d < 230) this.wake(c); else if (on && d > 330) { this.on.delete(c.id); for (const k in on.ev) { const gone = new Set(on.ev[k]); EV[k] = EV[k].filter(o => !gone.has(o)); } for (const b of on.ev.beasts) EV.g.remove(b.g); for (const t of on.wr) WR.g.remove(t.g); const w = new Set(on.wr); WR.things = WR.things.filter(t => !w.has(t)); } }
   },
   wake(c) {
     const r = rng(hash2(c.id + 1, this.SEED)), n = WR.things.length; WR.fill(c, r); const wr = WR.things.slice(n), ks = ['people', 'pengs', 'bills', 'beasts', 'jumps'], old = {}, ev = {}; for (const k of ks) { old[k] = EV[k]; EV[k] = []; }
     EV.fill({ len: 190 + c.s1 - c.s0, legs: [{ road: c.R, s0: c.s0, s1: c.s1, dir: 1, at: 150 }] }, rng(hash2(c.id + 1, this.SEED + 9)), c.id); for (const k of ks) { ev[k] = EV[k]; EV[k] = old[k].concat(ev[k]); } this.on.set(c.id, { wr, ev });
   },
-  spots(c) { // two per stretch of street, clear of roadwork, corners and starts
-    if (c.odd) return c.odd; const r = rng(hash2(c.id + 1, this.SEED)), out = []; for (let j = 0; j < 2; j++) { const s = c.s0 + (j + .15 + r() * .7) * (c.s1 - c.s0) / 2, dir = r() < .5 ? 1 : -1, seed = r() * 1e9 | 0; if (c.R.hw < 3 || HZ.zoneAt(c.R, s, 46) || this.clear(c.R, s, 60) || c.R.stops.some(t => t.node.arms.length > 1 && Math.abs(t.s - s) < 40)) continue; out.push({ j, s, dir, seed }); } return c.odd = out;
+  spots(c) { // up to three per stretch of street, clear of roadwork, corners and starts
+    if (c.odd) return c.odd; const r = rng(hash2(c.id + 1, this.SEED)), out = [], ok = s => !(HZ.zoneAt(c.R, s, 40) || this.clear(c.R, s, 60) || c.R.stops.some(t => t.node.arms.length > 1 && Math.abs(t.s - s) < 38) || out.some(o => Math.abs(o.s - s) < 85) || s < c.s0 + 20 || s > c.s1 - 20); if (c.R.hw >= 3) for (let j = 0; j < 3; j++) { const dir = r() < .5 ? 1 : -1, seed = r() * 1e9 | 0; for (let t = 0; t < 7; t++) { const s = c.s0 + (j + r()) * (c.s1 - c.s0) / 3; if (ok(s)) { out.push({ j, s, dir, seed }); break; } } } return c.odd = out;
   },
   odd(road, s, pad) { return this.parts.some(c => c.R === road && s > c.s0 - pad && s < c.s1 + pad && this.spots(c).some(o => Math.abs(o.s - s) < pad)); },
   // Cars never box you in: no two side by side, they take the lane with the pothole, and they hurry through where there is one way past.
