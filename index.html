@@ -99,6 +99,8 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 @media(max-height:620px) and (min-width:861px){#msg{padding:9px 16px 6px}#msg b{font-size:19px}#msg span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .exits i{font-style:normal;font-size:.8em;line-height:1;padding:.42em .7em .26em;border-radius:7px;background:rgba(0,0,0,.28)}[data-snd] i{min-width:3.1em;text-align:center}[data-snd][aria-checked=true] i{background:var(--yellow);color:var(--black)}#st:disabled{opacity:.45}
+#free span{display:block;text-align:left}#free small{display:block;font-size:.66em;font-weight:600;opacity:.85;margin-top:1px}
+#route{position:fixed;inset:0;z-index:4;background:#22272a}#rmap{display:block;width:100%;height:100%}#rcap{position:absolute;top:var(--st);left:50%;transform:translateX(-50%);padding:15px 28px 11px;text-align:center;max-width:calc(100vw - 32px)}#rcap b{display:block;font-size:clamp(23px,4.4vw,40px);line-height:1.05}#rcap span{font-size:clamp(16px,2.2vw,21px);font-weight:700}#osm,.osm{font-size:12px;font-weight:500;opacity:.8}#osm{position:absolute;right:var(--sr);bottom:8px}.osm{margin-top:12px}.osm a{color:inherit}.look #hud{visibility:hidden}#rcap{width:max-content}@media(min-aspect-ratio:5/4){#rcap{left:var(--sl);transform:none;max-width:34vw;text-align:left;padding:18px 26px 14px}}
 </style>
 </head>
 <body>
@@ -107,7 +109,7 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 
 <main id="menu" hidden><div id="gantry" class="sign">
   <h1 aria-label="Omaha"><svg viewBox="0 0 84 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M40 0 58 3 73 12 81 28 84 49 80 72 70 89 55 98 38 100 21 96 9 83 2 65 0 45 5 24 15 9 27 3Z"/><path fill="#8d8374" d="M42 14 55 17 65 27 70 44 68 64 60 79 48 87 34 86 22 78 15 62 14 43 19 26 29 17Z"/><path fill="#4a3f33" d="M43 23 54 28 61 43 60 62 51 75 38 78 27 70 21 55 23 37 32 26Z"/><path fill="#17120e" d="M43 35 51 42 54 55 47 67 36 68 29 57 31 43Z"/></svg>maha</h1>
-  <div class="exits"><button id="free">Just drive around<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button></div>
+  <div class="exits"><button id="free"><span>Just drive around<small id="found"></small></span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button role="switch" data-safe aria-checked="true">Free drive damage<i>On</i></button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button></div>
   <button class="go" id="go"><div><b></b><span></span></div><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
 </div></main>
 <section id="daily" hidden><header><h2>Daily levels</h2><div><button id="dgar" class="back"></button><button id="dback" class="back">Back</button></div></header>
@@ -127,6 +129,8 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
   <div id="msg" hidden role="status"><b></b><span></span></div><div id="big" hidden><b></b><span></span></div>
 </div>
 
+<section id="route" hidden><canvas id="rmap"></canvas><div id="rcap" class="sign"><b id="rtt"></b><span id="rsub"></span></div><p id="osm">Map data © OpenStreetMap contributors</p></section>
+
 <section id="shop" hidden><div id="tags"></div>
   <div id="top"><div id="strip" class="strip"></div><div id="purse"><p>Your money</p><div id="cash"></div><div id="sstr" hidden></div></div></div><button id="sq" class="back">Save and quit</button>
   <div id="work"><div id="racks"><div id="slip"><canvas id="sface" width="128" height="128"></canvas><div><h3 id="slipt"></h3><p id="sline"></p></div></div><div class="hd"><h3>Repairs</h3><button id="fixall"></button></div><ul id="fix"></ul><div class="hd"><h3>Upgrades</h3></div><ul id="ups"></ul><div class="hd"><h3>Paint</h3></div><ul id="paints"></ul></div>
@@ -134,30 +138,31 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 </section>
 
 <section id="end" class="over" hidden><div class="sign"><h2 id="et"></h2><p id="es"></p><div id="estrip" class="strip"></div><dl id="er"></dl><button class="go" id="ea"><span></span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button><button id="eb"></button></div></section>
-<section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this level</button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button><button id="st">Radio<i></i></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
-  <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold a thumb down to go and slide it to steer. Lift it to slow down.</p></dl></div></section>
+<section id="pause" class="over" hidden><div class="sign"><h2>Paused</h2><div class="exits"><button id="back">Put me back on the road</button><button id="retry">Restart this level</button><button role="switch" data-safe id="psafe" aria-checked="true">Damage<i>On</i></button><button role="switch" data-snd="music" aria-checked="true">Music<i>On</i></button><button role="switch" data-snd="sounds" aria-checked="true">Sounds<i>On</i></button><button id="st">Radio<i></i></button><button id="quit">Main menu</button></div><button class="go" id="resume"><span>Keep driving</span><svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 20H25V37H15V20H4Z"/></svg></button>
+  <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold a thumb down to go and slide it to steer. Lift it to slow down.</p></dl><p class="osm">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p></div></section>
 
 <script src="js/three.min.js"></script>
-<script src="js/map.js?v=13"></script>
-<script src="js/tex.js?v=13"></script>
-<script src="js/city.js?v=13"></script>
-<script src="js/carbody.js?v=13"></script>
-<script src="js/hero.js?v=13"></script>
-<script src="js/cars.js?v=13"></script>
-<script src="js/hazards.js?v=13"></script>
-<script src="js/works.js?v=13"></script>
-<script src="js/weird.js?v=13"></script>
-<script src="js/events.js?v=13"></script>
-<script src="js/omaha.js?v=13"></script>
-<script src="js/town.js?v=13"></script>
-<script src="js/audio.js?v=13"></script>
-<script src="js/customer.js?v=13"></script>
-<script src="js/year.js?v=13"></script>
-<script src="js/garage.js?v=13"></script>
-<script src="js/daily.js?v=13"></script>
-<script src="js/ui.js?v=13"></script>
-<script src="js/main.js?v=13"></script>
-<script src="js/online.js?v=13"></script>
+<script src="js/map.js?v=14"></script>
+<script src="js/tex.js?v=14"></script>
+<script src="js/city.js?v=14"></script>
+<script src="js/carbody.js?v=14"></script>
+<script src="js/hero.js?v=14"></script>
+<script src="js/cars.js?v=14"></script>
+<script src="js/hazards.js?v=14"></script>
+<script src="js/works.js?v=14"></script>
+<script src="js/weird.js?v=14"></script>
+<script src="js/events.js?v=14"></script>
+<script src="js/omaha.js?v=14"></script>
+<script src="js/town.js?v=14"></script>
+<script src="js/audio.js?v=14"></script>
+<script src="js/customer.js?v=14"></script>
+<script src="js/year.js?v=14"></script>
+<script src="js/garage.js?v=14"></script>
+<script src="js/daily.js?v=14"></script>
+<script src="js/route.js?v=14"></script>
+<script src="js/ui.js?v=14"></script>
+<script src="js/main.js?v=14"></script>
+<script src="js/online.js?v=14"></script>
 <script>boot().then(openLink)</script>
 </body>
 </html>

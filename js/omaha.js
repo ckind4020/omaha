@@ -8,10 +8,10 @@ const CITY = {
   kind(k, M) { return k === this.ring(M + 1) ? this.ring(M - 1) : k === this.ring(M) ? this.ring(M - 2) : k; },
   cars(L) { return Math.round((G.lite ? 18 : 30) * (.45 + .085 * L.hard)); }, // Monday is quiet, Sunday is not
   month(L) { return L.y * 12 + L.m - FIRST; },
-  SHUT: [['Cuming St', 1160], ['Pacific St', 5045], ['13th St', 1036], ['84th St', 718], ['NW Radial Hwy', 687], ['L St', 5754]], // the GPS goes around these; the ramps go through
+  SHUT: [[4.22, .57], [.23, -.75], [3.34, -.5], [-2.3, -.75], [3.48, 1.18], [2.09, 1.05], [-1.5, -3.27]], // the GPS goes around these; the ramps go through
   // nothing sits right on top of a start or a finish
   clear(road, s, pad) { for (const k in PLACES) if (PLACES[k].road === road && Math.abs(PLACES[k].s - s) < pad) return true; return false; },
-  shut() { return this._shut = this._shut || this.SHUT.map(([n, s]) => edgeAt(ROADS.find(r => r.name === n), s)); },
+  shut() { return this._shut = this._shut || this.SHUT.map(([x, y]) => { const h = nearRoad(x * S, -y * S); return edgeAt(h.road, h.s); }); },
   slots() { // where every work zone in town goes, and which way it faces
     if (this._works) return this._works; const r = rng(this.SEED), out = [], shut = this.shut(), far = ROADS.find(q => q.name === 'Farnam St'); let bag = [], last;
     const next = room => { for (let t = 0; t < 30; t++) { if (!bag.length) bag = [...WORKBAG, 'jump'].sort(() => r() - .5); const i = bag.findIndex(k => k !== last && (WORKS[k] ? WORKS[k][0] : 110) < room); if (i >= 0) return last = bag.splice(i, 1)[0]; bag = []; } return null; };
