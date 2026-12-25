@@ -1,7 +1,7 @@
 // Seven more kinds of roadwork. Each one asks for something different: wait, weave, time it, pick a lane.
 const WORKS = { // length in metres, first-time message
   pave: [118, 'Fresh asphalt', 'It is still wet. Stay off it.'], water: [84, 'Water main broke', 'Slick, with a sinkhole under the fountain.'], crane: [92, 'Crane working', 'Time the pipe.'],
-  flag: [88, 'Flagger ahead', 'One lane. He is holding the other side for you.'], slalom: [150, 'Barriers ahead', 'Weave through.'], trench: [128, 'Open trenches', 'Take the steel plates.'], jump: [104, 'Road out. Hit the ramp', 'Go fast. Or sneak past on the left.'], mill: [120, 'Raised manholes', 'Weave around the barrels.'],
+  flag: [88, 'Flagger ahead', 'One lane. He is holding the other side for you.'], slalom: [150, 'Barriers ahead', 'Weave through.'], trench: [128, 'Open trenches', 'Take the steel plates.'], jump: [104, 'Road out. Hit the ramp', 'Go fast. Or sneak past on the left.'], mill: [120, 'Road is ground down', 'Miss the raised manholes.'],
 };
 const WORKBAG = ['lane', ...Object.keys(WORKS)];
 const HP = Hazards.prototype;
@@ -36,9 +36,10 @@ HP.addWork = function (kind, road, s0, s1, dir, r) {
     gates(list); z.surf = (s, l) => list.some(w => Math.abs(s - D(w.d)) < 1.3) && Math.abs(l) < hw - .6 ? { grip: .75, plate: 1 } : null; put(L * .4, dir * (hw + 3)); this.machine('dig', B, road.at(D(L * .4), dir * (hw + 3)), dir, r);
   } else if (kind === 'mill') {
     const a = D(0), b = D(L); this.strip(road, Math.min(a, b), Math.max(a, b), dir * .5, dir * (hw - .55), 'mill', .03, 2); z.surf = (s, l) => l * dir > .4 && l * dir < hw - .4 ? { drag: .10, rough: 1 } : null; let last = -1;
-    for (let d = 14; d < L - 6; d += 19) { let l = Math.floor(r() * n); if (l === last) l = (l + 1) % n; last = l; const lat = mid(l) + (r() - .5) * .8, p = road.at(D(d), lat), y = H(p.x, p.z); B.frame(p.x, y, p.z, p.tx * dir, p.tz * dir); { // a fat striped collar with a barrel standing on it: nobody misses this by accident
-      const k = B.k('mark'), N = 20, R0 = 1.45, R1 = 1.12, h = .26; for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, c = C(i % 4 < 2 ? '#ffd21a' : '#1b1c1e'), q = (t, rr, yy) => B.w(Math.cos(t) * rr, yy, Math.sin(t) * rr); k.quad(q(b, R0, -.03), q(a, R0, -.03), q(a, R1, h), q(b, R1, h), B.dir(Math.cos((a + b) / 2) * .55, .83, Math.sin((a + b) / 2) * .55), [0, 0, 1, 0, 1, 1, 0, 1], c); k.quad(q(b, R1, h), q(a, R1, h), q(a, .8, h), q(b, .8, h), [0, 1, 0], [0, 0, 1, 0, 1, 1, 0, 1], C(i % 4 < 2 ? '#ffd21a' : '#1b1c1e')); k.tri(q(b, .8, h - .02), q(a, .8, h - .02), B.w(0, h - .02, 0), [0, 1, 0], C('#a9adb0')); }
-      const o = this.prop('drum', road, D(d), lat, 0); o.y += h; this.zoneProps.push(o); } this.zoneHoles.push({ x: p.x, z: p.z, y, R: .85, seed: 0, dep: .1, wet: false, a: 0, n: new V3(0, 1, 0), hit: 0, side: 0, mh: 1 }); }
+    for (let d = 14; d < L - 6; d += 19) { let l = Math.floor(r() * n); if (l === last) l = (l + 1) % n; last = l; const lat = mid(l) + (r() - .5) * .8, p = road.at(D(d), lat), y = H(p.x, p.z); B.frame(p.x, y, p.z, p.tx * dir, p.tz * dir); // a bare iron lid in a worn concrete collar, standing proud of the ground-down road
+      const k = B.k('mark'), N = 20, h = .2, ring = (R0, y0, R1, y1, c, up) => { for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, q = (t, rr, yy) => B.w(Math.cos(t) * rr, yy, Math.sin(t) * rr), m = (a + b) / 2, e = Math.sqrt(1 - up * up); k.quad(q(b, R0, y0), q(a, R0, y0), q(a, R1, y1), q(b, R1, y1), B.dir(Math.cos(m) * e, up, Math.sin(m) * e), [0, 0, 1, 0, 1, 1, 0, 1], C(c)); } };
+      ring(1.2, -.03, .92, h, '#96928a', .83); ring(.92, h, .78, h, '#85827b', 1); ring(.78, h, .68, h, '#6d6f72', 1); ring(.68, h, .4, h, '#2b2d30', 1); ring(.4, h, .34, h, '#55585b', 1); ring(.34, h, .01, h, '#2b2d30', 1);
+      this.zoneHoles.push({ x: p.x, z: p.z, y, R: .72, seed: 0, dep: .1, wet: false, a: 0, n: new V3(0, 1, 0), hit: 0, side: 0, mh: 1 }); }
     for (let d = 2; d < L; d += 12) P('cone', d, dir * .1);
   } else if (kind === 'water') {
     const d0 = 36, l = n - 1, lat = mid(l), p = road.at(D(d0), lat), a = D(10), b = D(66); this.strip(road, Math.min(a, b), Math.max(a, b), -hw + .4, hw - .4, 'flood', .05, 6, true); z.openLane = q => z._dir === dir && q === l ? l - 1 : q; z.surf = (s, q) => { const d = (s - en) * dir; return d > 10 && d < 66 && Math.abs(q) < hw ? { grip: .5, drag: .12, wet: 1, spray: Math.abs(d - d0) < 9 } : null; };
