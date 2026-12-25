@@ -11,9 +11,9 @@ BOOST.step = function (dt, inp, off) {
   if (!G.auto && G.state === 'drive') {
     // the button is a hop: it must come up again before the next one
     const press = inp.hand && !this.hand, turn = Math.abs(inp.steer) > .25; this.hand = inp.hand;
-    if (press && P.ground && !(G.spin > 0) && G.t > this.by) { P.ground = false; P.air = 0; P.vy = clamp(P.vy, 0, .6) + 3.9; P.pitchV += .35; this.air = 1; this.on = false; this.c = 0; this.by = G.t + .55; SND.tone(330, .1, 'sine', .1, 560); }
+    if (press && P.ground && !(G.spin > 0) && G.t > this.by) { P.ground = false; P.air = 0; P.vy = clamp(P.vy, 0, .6) + 2.7; P.pitchV += .08; this.air = 1; this.on = false; this.c = 0; this.by = G.t + .55; SND.tone(330, .08, 'sine', .06, 480); }
     else if (this.air === 1 && P.ground) { this.air = 0; this.by = G.t + .2; if (inp.hand) this.idle = -.2, this.air = 2; } // down again, button still held: steer now and it slides
-    if (this.air === 2) { if (!inp.hand || (this.idle += dt) > .15) this.air = 0; else if (turn && P.speed > 8 && !off) { this.air = 0; this.idle = 0; this.on = true; if (G.t > this.kick) { this.kick = G.t + 1.4; this.mini = this.MINI; P.pitchV -= .2; SND.burst(.16, 'bandpass', 1300, .22, 2600); } /* landing into the slide gives a tiny kick */ const f = Math.sign(inp.steer); P.rollV += f * .5; } }
+    if (this.air === 2) { if (!inp.hand || (this.idle += dt) > .15) this.air = 0; else if (turn && P.speed > 8 && !off) { this.air = 0; this.idle = 0; this.on = true; if (G.t > this.kick) { this.kick = G.t + 1.4; this.mini = this.MINI; P.pitchV -= .2; SND.burst(.16, 'bandpass', 1300, .22, 2600); } /* landing into the slide gives a tiny kick */ P.rollV += Math.sign(inp.steer) * .15; } }
     if (this.on) { this.idle = turn ? 0 : this.idle + dt; if (this.idle > .4 || off || P.speed < 7 || G.spin > 0) { this.on = false; this.c = 0; } }
     const held = inp.hand; inp.hand = this.on && held;
     // only a long, real slide earns the shove, and not again straight after the last one

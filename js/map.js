@@ -12,7 +12,8 @@ const pick = (r, a) => a[Math.floor(r() * a.length)];
 
 // ---------- hills: Omaha is not flat ----------
 function H(x, z) {
-  const m = 1 - smooth(3.7 * S, 4.7 * S, x);
+  const e = smooth(-5.3 * S, -4.6 * S, x) * (1 - smooth(-2.1 * S, -1.5 * S, x)) * (1 - smooth(170, 430, Math.abs(z + 245))); // the Dodge valley floor is nearly level, so the expressway above it is too
+  const m = (1 - smooth(3.7 * S, 4.7 * S, x)) * (1 - .82 * e);
   const base = 20 * (1 - smooth(3.0 * S, 5.0 * S, x));
   return base + m * (5.6 * Math.sin(x * .0137 + 1.2 * Math.sin(z * .0045)) * Math.cos(z * .0118 + .6)
     + 2.1 * Math.sin(x * .029 + z * .017) + 1.6 * Math.cos(z * .031 - x * .009))
@@ -95,6 +96,8 @@ function railed(r, s, sd) {
   if (v) { const q = nearRoad(p.x, p.z, r.id, 1, p.y + .2); if (q && q.edge < .4 && Math.abs(q.h - h) < 1.1 && !(one && q.road.ow && q.tx * p.tx + q.tz * p.tz < 0)) v = false; if (v && S0 < 1 || S0 > r.len - 1) { const j = r.stops.find(t => Math.abs(t.s - S0) < 2); if (j && j.node.arms.length > 1) v = false; } }
   r.rl[k] = v ? 2 : 1; return !!v;
 }
+// how far above y the lowest bridge over this spot is (99 when there is only sky)
+function overAt(x, z, y) { if (!HIGH.has(cellKey(Math.floor(x / CELL), Math.floor(z / CELL)))) return 99; const y0 = y - H(x, z); for (const u of [4, 6.5, 9, 11.5]) { const g = nearRoad(x, z, -1, 1, y + u); if (g && g.edge < 1.2 && g.h - y0 > 2.6) return g.h - y0; } return 99; }
 // the side of a ramp or low deck: too high to drive onto, too low to drive under
 function wallAt(x, z, y) {
   const a = Math.floor(x / CELL), b = Math.floor(z / CELL); if (!HIGH.has(cellKey(a, b))) return null; const y0 = y - H(x, z);
