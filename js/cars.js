@@ -76,7 +76,7 @@ class Player {
     const fx = Math.sin(this.ang), fz = -Math.cos(this.ang), rx = -fz, rz = fx; let f = this.vx * fx + this.vz * fz, l = this.vx * rx + this.vz * rz; const off = env.off, flats = this.flats(), top = (37 + (this.tune || 0) * 4 - flats * 5) * (off ? .55 : 1) * (this.hp < 25 ? .8 : 1), g = env.grip * (1 - flats * .08);
     const kick = this.steerKick; this.steerKick *= Math.exp(-5 * dt);
     { const back = Math.abs(inp.steer) < Math.abs(this.steer) && inp.steer * this.steer >= 0; this.steer += back ? (inp.steer - this.steer) * (1 - Math.exp(-13 * dt)) : clamp(inp.steer - this.steer, -11 * dt, 11 * dt); } // the wheel unwinds, it doesn't snap
-     const st = clamp(this.steer * (1 - .16 * Math.abs(this.align) - .06 * flats) + kick + Math.sin((this.wob = (this.wob || 0) + dt * 23)) * (.05 * Math.abs(this.align) + .035 * flats) * smooth(8, 20, Math.abs(f)), -1.2, 1.2);
+     const st = clamp(this.steer * (1 - .16 * Math.abs(this.align) - .06 * flats) + kick, -1.2, 1.2);
     if (this.ground) {
       const acc = f < top ? (1 + .145 * (this.tune || 0)) * (12.5 + 15 * (1 - smooth(0, 17, Math.abs(f)))) * (1 - Math.pow(clamp(f / top, 0, 1), 2.2) * .92) : 0; if (inp.gas) f += inp.gas * acc * Math.min(1, g * 1.25) * dt; if (inp.brake) { if (f > .5) f -= inp.brake * 21 * g * dt; else f = Math.max(-9, f - inp.brake * 8 * dt); } if (inp.hand) f -= Math.sign(f) * Math.min(Math.abs(f), 7 * dt);
       f -= f * ((off ? .55 : .075) + (env.drag || 0)) * dt + (inp.gas || inp.brake ? 0 : Math.sign(f) * Math.min(Math.abs(f), (inp.coast || 1.5) * dt)); if (f > top) f -= (f - top) * 1.6 * dt;
