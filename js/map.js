@@ -83,9 +83,9 @@ function nearRoad(x, z, skip = -1, reach = 1, y) {
 // height of the deck under a point, for something at height y. Decks further up do not count: you are beneath them.
 let sideDeck = () => 0;
 function deckAt(x, z, y) {
-  const a = Math.floor(x / CELL), b = Math.floor(z / CELL); if (!HIGH.has(cellKey(a, b))) return 0; const lim = y - H(x, z) + .9; let m = sideDeck(x, z, lim);
-  for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const l = segHash.get(cellKey(i, j)); if (l) for (let q = 0; q < l.length; q += 2) { const r = ROADS[l[q]]; if (!r.ph) continue; const n = l[q + 1]; if (r.ph[n] <= m && r.ph[n + 1] <= m) continue; const ax = r.px[n], az = r.pz[n], dx = r.px[n + 1] - ax, dz = r.pz[n + 1] - az, L = dx * dx + dz * dz || 1e-9, f = ((x - ax) * dx + (z - az) * dz) / L; if (f < -.15 || f > 1.15) continue; const t = clamp(f, 0, 1), lat = (dx * (z - az) - dz * (x - ax)) / Math.sqrt(L); if (lat > r.hw + .5 || lat < r.lo - .5) continue; const h = lerp(r.ph[n], r.ph[n + 1], t); if (h <= lim && h > m) m = h; } }
-  return m;
+  const a = Math.floor(x / CELL), b = Math.floor(z / CELL); if (!HIGH.has(cellKey(a, b))) return 0; const lim = y - H(x, z) + .9; let m = 0, m2 = 0;
+  for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const l = segHash.get(cellKey(i, j)); if (l) for (let q = 0; q < l.length; q += 2) { const r = ROADS[l[q]]; if (!r.ph) continue; const n = l[q + 1]; if (r.ph[n] <= m && r.ph[n + 1] <= m) continue; const ax = r.px[n], az = r.pz[n], dx = r.px[n + 1] - ax, dz = r.pz[n + 1] - az, L = dx * dx + dz * dz || 1e-9, f = ((x - ax) * dx + (z - az) * dz) / L; if (f < -.15 || f > 1.15) continue; const t = clamp(f, 0, 1), lat = (dx * (z - az) - dz * (x - ax)) / Math.sqrt(L); if (lat > r.hw + .5 || lat < r.lo - .5) continue; const h = lerp(r.ph[n], r.ph[n + 1], t); if (h > lim) continue; if (f < 0 || f > 1) { if (h > m2) m2 = h; } else if (h > m) m = h; } }
+  /* a piece only counts past its own end to close the gap on the outside of a bend, or the car would bump at every seam */ return Math.max(!m || m2 > m + 1 ? m2 : m, sideDeck(x, z, lim));
 }
 // is there a rail along this side of the road here? Only where you would fall off, or into oncoming interstate traffic
 // no rail where another road at the same height carries on past the edge

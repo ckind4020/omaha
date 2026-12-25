@@ -316,11 +316,13 @@ const nodesIn = (ci, cj) => NODECH.get(cellKey(ci, cj)) || [];
 // ---------- chunk streaming ----------
 const chunks = new Map(), chunkLots = new Map();
 const GRASS = { spring: ['#7d9a55', '#8fa35e', '#a09a63'], snow: ['#eef2f5', '#e2e8ee', '#d9d6cc'] };
-function buildChunk(ci, cj, season) {
+function buildChunk(ci, cj, season) { const j = chunkJob(ci, cj, season); let q; do q = j.next(); while (!q.done); return q.value; }
+// the same work in small bites, so a new block never holds up a frame
+function* chunkJob(ci, cj, season) {
   const B = new Builder(), grp = new THREE.Group(), x0 = ci * CHUNK, z0 = cj * CHUNK, r = rng(hash2(ci, cj)), trees = [];
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) layChunk(ci + i, cj + j); pave(B, ci, cj);
-  for (const l of chunkLots.get(cellKey(ci, cj)) || []) buildLot(B, l);
-  const boxes = SIDE.boxes = SIDE.build(B, ci, cj);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { layChunk(ci + i, cj + j); yield; } pave(B, ci, cj); yield;
+  for (const l of chunkLots.get(cellKey(ci, cj)) || []) { buildLot(B, l); yield; }
+  const boxes = SIDE.boxes = SIDE.build(B, ci, cj); yield;
   // terrain
   const LD = LAND.d, lx = Math.round((x0 - LAND.x0) / LD), lz = Math.round((z0 - LAND.z0) / LD), wetc = (i, j) => { const a = lx + i, b = lz + j; return a >= 0 && b >= 0 && a < LAND.w && b < LAND.h && LAND.a[b * LAND.w + a] === 1; }; let lake = false; for (let i = -1; i <= 28 && !lake; i++) for (let j = -1; j <= 28; j++) if (wetc(i, j)) { lake = true; break; }
   const N = lake ? 28 : 20, G = B.k('ground'), pal = GRASS[TOWN.now.base].map(C), gp = [], gc = [], farm = rural(x0 + CHUNK / 2, z0 + CHUNK / 2);
@@ -329,13 +331,14 @@ function buildChunk(ci, cj, season) {
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = k0 + i * (N + 1) + j; G.i.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
   if (lake) { const W = B.k('water'), c = C('#ffffff'), p = (i, j) => { const x = x0 + i * LD, z = z0 + j * LD; return [x, H(x, z) - 1.3, z]; }; for (let i = 0; i < 28; i++) for (let j = 0; j < 28; j++) { let w = false; for (let u = -1; u <= 1 && !w; u++) for (let v = -1; v <= 1; v++) if (wetc(i + u, j + v)) { w = true; break; } if (w) W.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), [0, 1, 0], [0, 0, 1, 0, 1, 1, 0, 1], c); } }
   // trees
-  for (let i = 0; i < 175; i++) { const x = x0 + r() * CHUNK, z = z0 + r() * CHUNK, zn = zoneAt(x, z), h = nearRoad(x, z); if ((zn === 'downtown' || zn === 'oldmarket' || zn === 'industry') && r() < .93) continue; if (shore(x, z, 8) || (h && h.edge < 4.2) || sideGap(x, z) < 1.8 || SIDE.hit(x, z, 2.2)) continue; if (farm && r() < .8) continue; let bad = false; for (const q of RESERVED) if (Math.hypot(q.x - x, q.z - z) < q.r * (q.r === 72 || q.r === 60 ? .5 : 1)) { bad = true; break; } if (bad) continue; const a = Math.floor(x / OC), b = Math.floor(z / OC); out: for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const l of occ.get(cellKey(a + u, b + v)) || []) { const dx = x - l.x, dz = z - l.z, lx = Math.abs(dx * l.fz - dz * l.fx), lz = dx * l.fx + dz * l.fz; if (lx < l.w / 2 + 2 && lz > -l.d / 2 - 2 && lz < l.d / 2 + (l.lot ? l.set : 2.5)) { bad = true; break out; } } if (bad) continue; trees.push({ x, z, y: H(x, z) - .4, s: .75 + r() * .7, k: r() < .2 ? 1 : 0, a: r() * 6.28, c: r() }); }
+  yield; for (let i = 0; i < 175; i++) { if (i % 20 === 19) yield; const x = x0 + r() * CHUNK, z = z0 + r() * CHUNK, zn = zoneAt(x, z), h = nearRoad(x, z); if ((zn === 'downtown' || zn === 'oldmarket' || zn === 'industry') && r() < .93) continue; if (shore(x, z, 8) || (h && h.edge < 4.2) || sideGap(x, z) < 1.8 || SIDE.hit(x, z, 2.2)) continue; if (farm && r() < .8) continue; let bad = false; for (const q of RESERVED) if (Math.hypot(q.x - x, q.z - z) < q.r * (q.r === 72 || q.r === 60 ? .5 : 1)) { bad = true; break; } if (bad) continue; const a = Math.floor(x / OC), b = Math.floor(z / OC); out: for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const l of occ.get(cellKey(a + u, b + v)) || []) { const dx = x - l.x, dz = z - l.z, lx = Math.abs(dx * l.fz - dz * l.fx), lz = dx * l.fx + dz * l.fz; if (lx < l.w / 2 + 2 && lz > -l.d / 2 - 2 && lz < l.d / 2 + (l.lot ? l.set : 2.5)) { bad = true; break out; } } if (bad) continue; trees.push({ x, z, y: H(x, z) - .4, s: .75 + r() * .7, k: r() < .2 ? 1 : 0, a: r() * 6.28, c: r() }); }
   // junction poles, mast arms, street names
+  yield;
   for (const n of nodesIn(ci, cj)) if (n.real) buildSignals(B, n);
   // billboards
   for (const { r: rd, a, b } of runsIn(ci, cj)) if (rd.len > 900 && !rd.link) for (let s = 160 + rd.id * 17 % 120 + 430 * Math.max(0, Math.ceil((a * rd.step - 160 - rd.id * 17 % 120) / 430)); s < b * rd.step; s += 430) { const p = rd.at(s, rd.hw + 11); if (rd.hAt(s) > .3 || shore(p.x, p.z, 10)) continue; const zn = zoneAt(p.x, p.z); if (zn === 'downtown' || zn === 'oldmarket') continue; let bad = false; const h = nearRoad(p.x, p.z); if (h && h.edge < 8 || sideGap(p.x, p.z) < 7 || SIDE.hit(p.x, p.z, 7)) bad = true; if (!SIDE.free(p.x, p.z, 4)) bad = true; if (bad) continue; B.frame(p.x, H(p.x, p.z), p.z, -p.tx, -p.tz); for (const s2 of [-3, 3]) B.box('plain', s2, -1, -.3, .4, 7, .4, '#5b5650', 0, null); B.box('plain', 0, 5.4, -.25, 11.6, 5.8, .4, '#4a4641'); const i = (rd.id * 3 + Math.floor(s / 430)) % 8, u = i % 2 / 2, v = 1 - ((i >> 1) + 1) / 8; B.panel('boards', 0, 5.6, .02, 11, 5.4, [u, v, u + .5, v + .125]); }
-  TOWN.streets(B, ci, cj);
-  for (const m in B.b) { const me = new THREE.Mesh(B.b[m].geo(), MATS[m]); me.castShadow = !FLAT.has(m); me.receiveShadow = true; if (m === 'joint') me.renderOrder = 1; if (m === 'cross') me.renderOrder = 2; grp.add(me); }
+  yield; TOWN.streets(B, ci, cj); yield;
+  for (const m in B.b) { yield; const me = new THREE.Mesh(B.b[m].geo(), MATS[m]); me.castShadow = !FLAT.has(m); me.receiveShadow = true; if (m === 'joint') me.renderOrder = 1; if (m === 'cross') me.renderOrder = 2; grp.add(me); }
   grp.userData.trees = trees; grp.userData.boxes = boxes; return grp;
 }
 // mast arm per approach; lamp positions go to n.lamps for the live signals
