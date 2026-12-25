@@ -84,8 +84,8 @@ class Player {
     if (this.ground) {
       const acc = f < top ? (1 + .145 * (this.tune || 0)) * (12.5 + 15 * (1 - smooth(0, 17, Math.abs(f)))) * (1 - Math.pow(clamp(f / top, 0, 1), 2.2) * .92) : 0; if (inp.gas) f += inp.gas * acc * Math.min(1, g * 1.25) * dt; if (inp.brake) { if (f > .5) f -= inp.brake * 21 * g * dt; else f = Math.max(-9, f - inp.brake * 8 * dt); } if (inp.hand) f -= Math.sign(f) * Math.min(Math.abs(f), 7 * dt);
       f -= f * ((off ? .55 : .075) + (env.drag || 0)) * dt + (inp.gas || inp.brake ? 0 : Math.sign(f) * Math.min(Math.abs(f), (inp.coast || 1.5) * dt)); if (f > top) f -= (f - top) * 1.6 * dt;
-      if (env.corner && f > env.corner) f -= (f - env.corner) * 3.4 * dt; const slope = clamp((surf(this.x + fx * 2, this.z + fz * 2, this.y + .3) - surf(this.x - fx * 2, this.z - fz * 2, this.y + .3)) / 4, -.3, .3); f -= slope * 7 * dt;
-      const sp = Math.abs(f), rate = st * Math.sign(f) * (sp < 5 ? sp / 5 * 2.5 : 2.5 / (1 + (sp - 5) * .034)) * (inp.hand ? 1.5 : 1) * (.7 + .3 * g), a = rate * dt + (env.pull || 0) * dt; this.ang = wrapAng(this.ang + a); this.yaw = rate;
+      if (env.corner && f > env.corner) f -= (f - env.corner) * 1.2 * dt; const slope = clamp((surf(this.x + fx * 2, this.z + fz * 2, this.y + .3) - surf(this.x - fx * 2, this.z - fz * 2, this.y + .3)) / 4, -.3, .3); f -= slope * 7 * dt;
+      const sp = Math.abs(f), rate = st * Math.sign(f) * (sp < 5 ? sp / 5 * 2.5 : 2.5 / (1 + (sp - 5) * .034)) * (inp.hand ? 1.5 : env.bite || 1) * (.7 + .3 * g), a = rate * dt + (env.pull || 0) * dt; this.ang = wrapAng(this.ang + a); this.yaw = rate;
       const c = Math.cos(a), s = Math.sin(a), l0 = l * c - f * s; f = f * (c * .35 + .65) + l * s * .4; l = l0; const hold = (inp.hand ? 3.2 : 15) * g * (Math.abs(l) > 5 ? .62 : 1); l *= Math.exp(-hold * dt); this.drift = Math.abs(l);
     } else this.yaw *= .98;
     const nfx = Math.sin(this.ang), nfz = -Math.cos(this.ang); this.vx = nfx * f - nfz * l; this.vz = nfz * f + nfx * l; this.v = f; this.speed = Math.hypot(this.vx, this.vz); this.x += this.vx * dt; this.z += this.vz * dt;
