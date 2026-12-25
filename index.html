@@ -47,7 +47,7 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
 #nav{position:absolute;z-index:1;top:var(--st);left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:center;padding:15px 26px 12px 19px;border-radius:14px;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 6px #fff,0 6px 20px rgba(0,0,0,.35);white-space:nowrap}#nav.near{background:var(--orange);color:var(--black);box-shadow:inset 0 0 0 3px var(--orange),inset 0 0 0 6px var(--black),0 6px 20px rgba(0,0,0,.35)}#arrow{width:50px;height:50px;fill:currentColor;flex:none;margin-top:-3px}#nav b{display:block;font-size:28px;line-height:1.05}#nav span{display:block;font-size:19px;line-height:1.15;font-weight:800}#then{font-size:15px!important;font-weight:700!important}#then:empty{display:none}
 #btns{position:absolute;z-index:1;top:var(--st);right:var(--sr);display:flex;gap:8px}#btns button{width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--asphalt)}#btns button:hover{background:#3b4347}#btns svg{width:26px;height:26px;fill:#fff}
 #mapw{position:absolute;z-index:1;left:var(--sl);bottom:var(--sb);width:268px;border-radius:14px;overflow:hidden;background:var(--asphalt);box-shadow:0 6px 20px rgba(0,0,0,.35)}#map{display:block;width:100%;aspect-ratio:46/36}#job{padding:9px 13px 6px;border-top:3px solid var(--orange)}#job>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:18px;font-weight:800;line-height:1.2}#goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dist{flex:none}#strikes{margin:4px 0 3px}
-#meter{--m:#4be3a0;position:absolute;z-index:1;right:var(--sr);bottom:var(--sb);width:304px;padding:14px 16px 10px;border-radius:14px;background:var(--asphalt);box-shadow:0 6px 20px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}#mrow{display:flex;align-items:center;justify-content:space-between}#mood{width:70px;height:70px;flex:none}#pay{font-weight:900;font-size:66px;line-height:1;padding-top:.14em;letter-spacing:-.03em;color:var(--m)}#fbar{height:12px;border-radius:6px;background:#424a4e;margin:7px 0 10px;overflow:hidden}#fare{height:100%;border-radius:6px;background:var(--m)}#srow{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800}#cond{display:flex;align-items:center;gap:9px}#cond svg{width:50px;height:28px;margin-top:-4px}#pips{display:flex;gap:4px}#pips i{width:12px;height:12px;border-radius:50%;background:#424a4e;margin-top:-3px}#pips:is([data-n="1"],[data-n="2"],[data-n="3"]) i:nth-child(1),#pips:is([data-n="2"],[data-n="3"]) i:nth-child(2),#pips[data-n="3"] i:nth-child(3){background:var(--orange)}#mph{font-size:27px;font-weight:900}
+#meter{--m:#4be3a0;position:absolute;z-index:1;right:var(--sr);bottom:var(--sb);width:304px;padding:14px 16px 10px;border-radius:14px;background:var(--asphalt);box-shadow:0 6px 20px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}#mrow{display:flex;align-items:center;justify-content:space-between}#mood{width:70px;height:70px;flex:none}#pay{font-weight:900;font-size:66px;line-height:1;padding-top:.14em;letter-spacing:-.03em;color:var(--m)}#fbar{height:12px;border-radius:6px;background:#424a4e;margin:7px 0 10px;overflow:hidden}#fare{height:100%;border-radius:6px;background:var(--m)}#srow{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800}#cond{display:flex;align-items:center;gap:9px}#cond svg{width:50px;height:28px;margin-top:-4px}#pips{display:flex;gap:4px}#pips i{width:12px;height:12px;border-radius:50%;background:#424a4e;margin-top:-3px}#pips:is([data-n="1"],[data-n="2"],[data-n="3"]) i:nth-child(1),#pips:is([data-n="2"],[data-n="3"]) i:nth-child(2),#pips[data-n="3"] i:nth-child(3){background:var(--orange)}#mph{font-size:27px;font-weight:900}#srow>*{white-space:nowrap}
 #meter.k #pay{font-size:54px}.touch #meter.k #pay{font-size:32px}#meter.free #mood,#meter.free #fbar{display:none}#meter.free #pay{font-size:32px;color:#fff;margin-bottom:6px}
 #streak{position:absolute;right:0;bottom:calc(100% + 9px);background:var(--green);border-radius:10px;padding:8px 13px 5px;font-weight:800;font-size:17px;line-height:1.1;white-space:nowrap}#streak.pop{animation:pop .2s}@keyframes pop{from{transform:scale(1.18)}}
 .dash #meter{display:none}.dash #mapw{width:220px}
@@ -138,25 +138,25 @@ h1,h2,h3,dd,dl,ul,p{margin:0;padding:0}ul{list-style:none}h2,h3{font-weight:900;
   <dl id="how"><dt>Arrows</dt><dd>drive</dd><dt>Space</dt><dd>drift</dd><dt>C</dt><dd>change view</dd><dt>H</dt><dd>horn</dd><dt>B</dt><dd>back on the road</dd><dt>R</dt><dd>radio</dd><p class="t">Hold a thumb down to go and slide it to steer. Lift it to slow down.</p></dl></div></section>
 
 <script src="js/three.min.js"></script>
-<script src="js/map.js?v=8"></script>
-<script src="js/tex.js?v=8"></script>
-<script src="js/city.js?v=8"></script>
-<script src="js/carbody.js?v=8"></script>
-<script src="js/hero.js?v=8"></script>
-<script src="js/cars.js?v=8"></script>
-<script src="js/hazards.js?v=8"></script>
-<script src="js/works.js?v=8"></script>
-<script src="js/weird.js?v=8"></script>
-<script src="js/events.js?v=8"></script>
-<script src="js/omaha.js?v=8"></script>
-<script src="js/audio.js?v=8"></script>
-<script src="js/customer.js?v=8"></script>
-<script src="js/year.js?v=8"></script>
-<script src="js/garage.js?v=8"></script>
-<script src="js/daily.js?v=8"></script>
-<script src="js/ui.js?v=8"></script>
-<script src="js/main.js?v=8"></script>
-<script src="js/online.js?v=8"></script>
+<script src="js/map.js?v=9"></script>
+<script src="js/tex.js?v=9"></script>
+<script src="js/city.js?v=9"></script>
+<script src="js/carbody.js?v=9"></script>
+<script src="js/hero.js?v=9"></script>
+<script src="js/cars.js?v=9"></script>
+<script src="js/hazards.js?v=9"></script>
+<script src="js/works.js?v=9"></script>
+<script src="js/weird.js?v=9"></script>
+<script src="js/events.js?v=9"></script>
+<script src="js/omaha.js?v=9"></script>
+<script src="js/audio.js?v=9"></script>
+<script src="js/customer.js?v=9"></script>
+<script src="js/year.js?v=9"></script>
+<script src="js/garage.js?v=9"></script>
+<script src="js/daily.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
+<script src="js/main.js?v=9"></script>
+<script src="js/online.js?v=9"></script>
 <script>boot().then(openLink)</script>
 </body>
 </html>

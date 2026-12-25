@@ -23,7 +23,7 @@ function paintRoad(lanes, hw) {
       g.fillStyle = 'rgba(15,15,18,.12)'; g.fillRect(c - .15 * px, 0, .3 * px, Hh);
     }
     // utility cuts
-    for (let i = 0; i < 9; i++) { const w = (1 + r() * 3) * px, h = (1.5 + r() * 5) * py, x = r() * (W - w), y = r() * (Hh - h); g.fillStyle = `rgba(${pick(r, ['32,32,34', '110,107,100', '38,38,41'])},.5)`; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(14,14,15,.7)'; g.lineWidth = 3; g.strokeRect(x, y, w, h); }
+    for (let i = 0; i < 9; i++) { const w = (1 + r() * 3) * px, h = (1.5 + r() * 5) * py, x = r() * (W - w), y = r() * (Hh - h); g.fillStyle = `rgba(${pick(r, ['92,90,87', '150,146,137', '104,102,98'])},.3)`; /* kept pale: only a pothole gets to be dark */ g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(70,69,67,.3)'; g.lineWidth = 2; g.strokeRect(x, y, w, h); }
     // sealed joints: hand-poured tar that mostly follows the lanes
     g.lineJoin = g.lineCap = 'round'; for (let i = 0; i < 15; i++) { const across = r() < .4; let x = r() * W, y = r() * Hh, w = 0; const n = 30 + r() * 60 | 0; g.strokeStyle = `rgba(34,33,34,${.5 + r() * .3})`; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < n; k++) { w = w * .82 + (r() - .5) * 2.2; if (across) { x += 7; y += w; } else { y += 11; x += w * .8; } g.lineTo(x, y); } g.lineWidth = 2.2 + r() * 1.8; g.stroke(); }
     // expansion joints across the slab
