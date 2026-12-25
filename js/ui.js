@@ -1,5 +1,5 @@
 // Menu, briefing strip, driving HUD, shop, endings.
-const cap = n => { n = n.replace(/^the /, ''); return n[0].toUpperCase() + n.slice(1); };
+const cap = n => { n = n.replace(/^the /, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
 const The = n => n.replace(/^the /, 'The ');
 const miles = m => (m / S).toFixed(1);
 const fmt = t => t >= 60 ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : t.toFixed(1);
@@ -16,7 +16,7 @@ function big(a, b) { const e = $('big'); e.hidden = false; e.firstElementChild.t
 function flash(f) { const e = $('flash'); e.style.opacity = Math.min(.42, f * .28); clearTimeout(flashT); flashT = setTimeout(() => e.style.opacity = 0, 60); }
 
 // ---------- driving ----------
-function uiDrive() { only('hud'); document.body.classList.remove('meet'); $('msg').hidden = true; sayP = 0; streak(); $('goal').textContent = cap(G.destName); $('strikes').innerHTML = G.mode === 'career' ? pips(RUN.strikes) : ''; uiView(); }
+function uiDrive() { only('hud'); document.body.classList.remove('meet'); $('msg').hidden = true; sayP = 0; streak(); $('goal').textContent = G.destName ? cap(G.destName) : ''; $('strikes').innerHTML = G.mode === 'career' ? pips(RUN.strikes) : ''; uiView(); }
 const pips = n => n ? '<i>X</i>'.repeat(n) + `<span>${n} of 3 strikes</span>` : '';
 function streak() { const e = $('streak'); if (!e) return; const n = G.combo || 0; e.hidden = n < 2; if (n > 1) { e.firstElementChild.textContent = n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } }
 function uiView() { document.body.dataset.view = G.view; document.body.classList.toggle('dash', G.view === 0 && innerWidth > (touchMode ? 700 : 860)); $('glass').hidden = G.view === 0; }
@@ -24,7 +24,7 @@ function hud(force) {
   if (!force && (hudT = (hudT + 1) % 4)) return; const s = G.stats; if (!s) return;
 $('pay').textContent = G.job ? usd(payNow()) : 'Free drive'; $('meter').classList.toggle('free', !G.job); $('meter').classList.toggle('k', G.job && payNow() > 999); if (G.job) { const f = fareLeft(); $('fare').style.width = f * 100 + '%'; $('meter').style.setProperty('--m', MOODS[moodAt(f)].h); const m = moodAt(fareLeft()), g = $('mood').getContext('2d'); if (m !== G.mShown || force) { G.mShown = m; g.clearRect(0, 0, 112, 112); drawFace(g, 112, m, 0, '#ffcd00'); } } $('mph').textContent = Math.round(P.speed * 2.237);
   const hc = v => v > .55 ? '#fff' : v > .28 ? '#ffcd00' : '#ff5a45'; $('hp').textContent = Math.max(P.hp > 0 ? 1 : 0, Math.round(P.hp)) + '%'; $('cond').style.color = hc(P.hp / 100); P.tires.forEach((v, i) => $('t' + i).setAttribute('fill', hc(v))); $('dist').textContent = G.nav ? miles(G.nav.len) + ' mi' : '';
-  const n = G.nav; if (n) { const a = n.turns[0], back = G.here && n.legs[0].dir !== G.here.dir && n.len > 20 && P.speed < 40; let txt = 'Straight on', ang = 0, sub = 'to the finish'; if (back) { txt = 'Dead end'; sub = 'Turn around'; ang = Math.PI; } else if (a) { txt = a.name; ang = Math.abs(a.ang) > 2.6 ? Math.PI : a.ang; const ft = a.at / S * 5280; sub = ft > 1200 ? miles(a.at) + ' mi' : Math.max(0, Math.round(ft / 50) * 50) + ' ft'; } $('turnn').textContent = txt; $('turnd').textContent = sub; $('arrow').style.transform = `rotate(${ang}rad)`; const b2 = !back && n.turns[1]; $('then').textContent = a && b2 && b2.at - a.at < 330 ? `then ${b2.ang > 0 ? 'right' : 'left'} on ${short(b2.name)}` : ''; $('nav').classList.toggle('near', !!a && a.at < 110 || !!back); }
+  const n = G.nav; $('nav').hidden = !n; if (!n && G.here) $('goal').textContent = G.here.road.name; if (n) { const a = n.turns[0], back = G.here && n.legs[0].dir !== G.here.dir && n.len > 20 && P.speed < 40; let txt = 'Straight on', ang = 0, sub = 'to the finish'; if (back) { txt = 'Dead end'; sub = 'Turn around'; ang = Math.PI; } else if (a) { txt = a.name; ang = Math.abs(a.ang) > 2.6 ? Math.PI : a.ang; const ft = a.at / S * 5280; sub = ft > 1200 ? miles(a.at) + ' mi' : Math.max(0, Math.round(ft / 50) * 50) + ' ft'; } $('turnn').textContent = txt; $('turnd').textContent = sub; $('arrow').style.transform = `rotate(${ang}rad)`; const b2 = !back && n.turns[1]; $('then').textContent = a && b2 && b2.at - a.at < 330 ? `then ${b2.ang > 0 ? 'right' : 'left'} on ${short(b2.name)}` : ''; $('nav').classList.toggle('near', !!a && a.at < 110 || !!back); }
   map($('map'), 1); if (G.view === 0) phone();
 }
 // heading-up map, shared by the corner of the screen and the phone on the dash

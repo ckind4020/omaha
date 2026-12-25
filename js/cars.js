@@ -140,6 +140,7 @@ class Player {
   wear(hp) { HW.wear.value = clamp((92 - hp) / 82, 0, 1); }
   setView(inside) { this.cab.visible = inside; this.ext.visible = !inside; }
   crack(big) {
+    if (G.mode === 'free' && G.safe) return;
     const g = this.crackC.getContext('2d'), r = Math.random, x = 90 + r() * 840, y = 70 + r() * 370, n = big ? 11 : 7, R = (big ? 210 : 95) * (.7 + r() * .7); this.cracks++; g.lineCap = 'round'; const spokes = [];
     for (let i = 0; i < n; i++) { let a = i / n * 6.283 + (r() - .5) * .5, px = x, py = y; const L = R * (.4 + r()), pts = [[x, y]]; for (let k = 0; k < 8; k++) { a += (r() - .5) * .55; px += Math.cos(a) * L / 8; py += Math.sin(a) * L / 8; pts.push([px, py]); } spokes.push(pts); }
     const run = (pts, w) => { for (const [o, c, lw] of [[1.5, 'rgba(20,28,34,.5)', w + .8], [0, 'rgba(236,246,250,.9)', w]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] + o, p[1] + o) : g.moveTo(p[0] + o, p[1] + o)); g.stroke(); } }; spokes.forEach(p => run(p, big ? 1.8 : 1.2));
