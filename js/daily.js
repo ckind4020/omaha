@@ -43,7 +43,7 @@ function record(L, own, score) { const M = DB.me.m[L.mk] = DB.me.m[L.mk] || {}, 
 // ---------- running one ----------
 const DY = { L: null, y: 0, m: 0, own: false, month: false };
 function startDaily(own) {
-  const L = DY.L; if (own && !RUN) { RUN = newRun(); saveRun(); } DY.own = own; closeGarage(); G.mode = 'daily'; G.daily = { L, own }; T.max = CITY.cars(L); runJob({ id: L.face, t: L.t, m: `${MONTHS[L.m]} ${L.d}`, a: L.a, b: L.b, sky: L.sky, diff: L.diff, ev: L.ev, kinds: L.kinds, hue: L.hue, mon: CITY.month(L), hard: L.hard }, L.seed % 1e8); G.total = G.time = Math.round(G.total * (1.08 - .035 * L.hard)); if (own) giveCar(RUN.car); applyUps(); P.wear(P.hp);
+  const L = DY.L; if (own && !RUN) { RUN = newRun(); saveRun(); } DY.own = own; closeGarage(); G.mode = 'daily'; G.daily = { L, own }; T.max = CITY.cars(L); runJob({ id: L.face, t: L.t, m: `${MONTHS[L.m]} ${L.d}`, a: L.a, b: L.b, sky: L.sky, diff: L.diff, ev: L.ev, kinds: L.kinds, hue: L.hue, mon: CITY.month(L), mo: L.m, hard: L.hard }, L.seed % 1e8); G.total = G.time = Math.round(G.total * (1.08 - .035 * L.hard)); if (own) giveCar(RUN.car); applyUps(); P.wear(P.hp);
 }
 function dailyDone(ok, why) {
   const { L, own } = G.daily, s = G.stats, pay = ok ? payNow() : 0, extra = ok && pay && s.best >= 5 ? Math.min(60, s.best * 4) : 0, care = pay ? Math.round(P.hp * 1.5) : 0, score = pay + extra + care, old = record(L, own, score), up = Math.max(0, score - old); let sub = !ok ? (own ? 'Pete towed it home with 20% left.' : 'Go again.') : !score ? 'You got there. You did not get paid.' : old ? (up ? `You beat your ${usd(old)}.` : `Your best is still ${usd(old)}.`) : 'First run on this level.';

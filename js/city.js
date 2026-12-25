@@ -301,8 +301,8 @@ function buildChunk(ci, cj, season) {
   const B = new Builder(), grp = new THREE.Group(), x0 = ci * CHUNK, z0 = cj * CHUNK, r = rng(hash2(ci, cj)), trees = [];
   for (const l of chunkLots.get(cellKey(ci, cj)) || []) buildLot(B, l);
   // terrain
-  const N = 20, G = B.k('ground'), pal = GRASS[season].map(C), con = C(season === 'snow' ? '#c9ccd0' : '#a7a297'), gp = [], gc = [];
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = x0 + i * CHUNK / N, z = z0 + j * CHUNK / N, zn = zoneAt(x, z), urban = zn === 'downtown' || zn === 'oldmarket' ? .9 : zn === 'midtown' ? .35 : 0, v = .5 + .5 * Math.sin(x * .021 + Math.sin(z * .013) * 2), g = pal[0].map((c, k) => lerp(lerp(c, pal[1][k], v), pal[2][k], .35 * (.5 + .5 * Math.sin(z * .04 + x * .031)))); const rv = riverX(z); gp.push([x, x > rv ? H(x, z) - 5 * smooth(rv, rv + 26, x) : H(x, z) - .3, z]); gc.push([.78 + .4 * v, urban, season === 'snow' ? 1 : 0]); }
+  const N = 20, G = B.k('ground'), pal = GRASS[TOWN.now.base].map(C), con = C(TOWN.now.base === 'winter' ? '#c9ccd0' : '#a7a297'), gp = [], gc = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = x0 + i * CHUNK / N, z = z0 + j * CHUNK / N, zn = zoneAt(x, z), urban = zn === 'downtown' || zn === 'oldmarket' ? .9 : zn === 'midtown' ? .35 : 0, v = .5 + .5 * Math.sin(x * .021 + Math.sin(z * .013) * 2), g = pal[0].map((c, k) => lerp(lerp(c, pal[1][k], v), pal[2][k], .35 * (.5 + .5 * Math.sin(z * .04 + x * .031)))); const rv = riverX(z); gp.push([x, x > rv ? H(x, z) - 5 * smooth(rv, rv + 26, x) : H(x, z) - .3, z]); gc.push([.78 + .4 * v, urban, TOWN.now.base === 'winter' ? 1 : 0]); }
   const k0 = G.p.length / 3; for (let i = 0; i < gp.length; i++) { G.p.push(...gp[i]); const [x, , z] = gp[i], n = new V3(H(x - 2, z) - H(x + 2, z), 4, H(x, z - 2) - H(x, z + 2)).normalize(); G.n.push(n.x, n.y, n.z); G.u.push(x / 5, z / 5); G.c.push(...gc[i]); }
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = k0 + i * (N + 1) + j; G.i.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
   // trees
@@ -311,7 +311,8 @@ function buildChunk(ci, cj, season) {
   for (const n of NODES) if (n.real && Math.floor(n.x / CHUNK) === ci && Math.floor(n.z / CHUNK) === cj) buildSignals(B, n);
   // billboards
   for (const rd of ROADS) if (rd.len > 900) for (let s = 160 + rd.id * 17 % 120; s < rd.len; s += 430) { const p = rd.at(s, rd.hw + 11); if (Math.floor(p.x / CHUNK) !== ci || Math.floor(p.z / CHUNK) !== cj) continue; const zn = zoneAt(p.x, p.z); if (zn === 'downtown' || zn === 'oldmarket') continue; let bad = false; const h = nearRoad(p.x, p.z); if (h && h.edge < 8) bad = true; for (const l of LOTS) if (Math.abs(l.x - p.x) < 30 && Math.abs(l.z - p.z) < 30 && Math.hypot(l.x - p.x, l.z - p.z) < l.r + 4) { bad = true; break; } if (bad) continue; B.frame(p.x, H(p.x, p.z), p.z, -p.tx, -p.tz); for (const s2 of [-3, 3]) B.box('plain', s2, -1, -.3, .4, 7, .4, '#5b5650', 0, null); B.box('plain', 0, 5.4, -.25, 11.6, 5.8, .4, '#4a4641'); const i = (rd.id * 3 + Math.floor(s / 430)) % 8, u = i % 2 / 2, v = 1 - ((i >> 1) + 1) / 8; B.panel('boards', 0, 5.6, .02, 11, 5.4, [u, v, u + .5, v + .125]); }
-  for (const m in B.b) { const me = new THREE.Mesh(B.b[m].geo(), MATS[m]); me.castShadow = m !== 'ground' && m !== 'signs'; me.receiveShadow = true; grp.add(me); }
+  TOWN.streets(B, ci, cj);
+  for (const m in B.b) { const me = new THREE.Mesh(B.b[m].geo(), MATS[m]); me.castShadow = m !== 'ground' && m !== 'signs' && m !== 'glow'; me.receiveShadow = true; grp.add(me); }
   grp.userData.trees = trees; return grp;
 }
 // mast arm per approach; lamp positions go to n.lamps for the live signals

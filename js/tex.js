@@ -70,20 +70,17 @@ function facade(kind, seed) {
   const night = cnv(N, N, g => { g.fillStyle = '#000'; g.fillRect(0, 0, N, N); for (const [x, y, w, h, c] of lit) { g.fillStyle = c; g.globalAlpha = .55 + r() * .45; g.fillRect(x, y, w, h); } });
   return [day, night];
 }
-function shopfront() {
-  const r = rng(9), lit = [];
-  const day = cnv(1024, 256, (g, W, h) => {
-    g.fillStyle = '#efece6'; g.fillRect(0, 0, W, h); speckle(g, W, h, 4000, ['#e2ded6', '#fff'], r, 2);
-    for (let i = 0; i < 4; i++) {
-      const x = i * 256; g.fillStyle = '#4a4742'; g.fillRect(x + 12, 40, 232, 206);
-      const bay = (bx, w) => { const q = g.createLinearGradient(bx, 40, bx + w, 246); q.addColorStop(0, '#8fa9b5'); q.addColorStop(.5, '#4c6170'); q.addColorStop(1, '#263440'); g.fillStyle = q; g.fillRect(bx, 48, w, 192); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(bx + 8, 240); g.lineTo(bx + w * .5, 48); g.lineTo(bx + w * .75, 48); g.lineTo(bx + w * .3, 240); g.fill(); lit.push([bx, 48, w, 192]); };
-      bay(x + 18, 68); bay(x + 92, 72); bay(x + 170, 68);
-      g.fillStyle = '#c9c4b8'; g.fillRect(x + 150, 140, 6, 26);
-      if (r() < .8) { g.fillStyle = pick(r, ['#c0392b', '#e8b83a', '#2f6db0', '#f2f2f2']); g.fillRect(x + 26, 66 + r() * 60, 48, 28); }
-    }
-  });
-  const night = cnv(1024, 256, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 256); for (const [x, y, w, h] of lit) { g.fillStyle = '#ffdf9e'; g.globalAlpha = .75; g.fillRect(x, y, w, h); } });
-  return [day, night];
+function shopfront() { // real glass: a dim warm room behind it, things on display, a door, a bit of sky on top
+  const seeds = [3, 11, 29, 47], cols = ['#c0392b', '#e8b83a', '#2f6db0', '#2f8f83', '#d9d4c7', '#8a5a9a'];
+  const scene2 = (g, W, h, night) => {
+    const r = rng(9); g.fillStyle = night ? '#000' : '#efece6'; g.fillRect(0, 0, W, h); if (!night) speckle(g, W, h, 4000, ['#e2ded6', '#fff'], r, 2);
+    for (let i = 0; i < 4; i++) { const x = i * 256, q = rng(seeds[i]); if (!night) { g.fillStyle = '#26282b'; g.fillRect(x + 8, 34, 240, 196); g.fillStyle = '#8b857a'; g.fillRect(x + 8, 226, 240, 20); }
+      const bay = (bx, w, door) => { const top = 42, bot = door ? 244 : 222, hh = bot - top; g.save(); g.beginPath(); g.rect(bx, top, w, hh); g.clip(); const b = g.createLinearGradient(0, top, 0, bot); if (night) { b.addColorStop(0, '#ffdca0'); b.addColorStop(.55, '#c98d4c'); b.addColorStop(1, '#5a3a1c'); } else { b.addColorStop(0, '#5a5348'); b.addColorStop(.5, '#3a342d'); b.addColorStop(1, '#1f1c1a'); } g.fillStyle = b; g.fillRect(bx, top, w, hh);
+        const dim = night ? .55 : .75; if (!door) for (let s = 0; s < 2; s++) { const y = bot - 26 - s * 62; g.fillStyle = night ? '#6a4a28' : '#6b5c49'; g.fillRect(bx, y, w, 5); for (let k = 0; k < 5; k++) { const cw = 9 + q() * 12, ch = 14 + q() * 32; g.globalAlpha = dim; g.fillStyle = pick(q, cols); g.fillRect(bx + 5 + k * w / 5, y - ch, cw, ch); g.globalAlpha = 1; } } for (let k = 0; k < 3; k++) { g.fillStyle = night ? '#fff3d2' : 'rgba(255,226,170,.75)'; g.beginPath(); g.arc(bx + (k + .5) * w / 3, top + 16, 5, 0, 7); g.fill(); }
+        if (!night) { const s = g.createLinearGradient(bx, top, bx + w, bot); s.addColorStop(0, 'rgba(176,205,222,.62)'); s.addColorStop(.45, 'rgba(150,182,202,.22)'); s.addColorStop(1, 'rgba(120,150,170,.10)'); g.fillStyle = s; g.fillRect(bx, top, w, hh); g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(bx - 10, bot); g.lineTo(bx + w * .45, top); g.lineTo(bx + w * .7, top); g.lineTo(bx + w * .2, bot); g.fill(); if (door) { g.fillStyle = '#d9d4c7'; g.fillRect(bx + w - 11, top + 96, 4, 34); } } g.restore(); if (!night) { g.strokeStyle = '#17181a'; g.lineWidth = 4; g.strokeRect(bx, top, w, hh); g.beginPath(); g.moveTo(bx, top + 34); g.lineTo(bx + w, top + 34); g.stroke(); } };
+      bay(x + 16, 88); bay(x + 108, 42, true); bay(x + 154, 88); }
+  };
+  return [cnv(1024, 256, (g, W, h) => scene2(g, W, h, false)), cnv(1024, 256, (g, W, h) => scene2(g, W, h, true))];
 }
 const SHOPS = ["Pete's Tires", 'Alignment Barn', 'Bent Rim Bar', 'Rim Shot Coffee', 'Corn & Sons', 'Kolache Corner', 'Prairie Pawn', 'River City Rims', 'Reubens', 'Flat Fix 24 Hr', 'Midtown Mattress', 'Loess Hills Vape', 'Cornhole Supply', 'Tow & Go', 'Nebraska Nails', 'Steaks', 'Liquor', 'Laundromat', 'Donuts', 'Pho', 'Tacos', 'Shocks & Struts', 'Payday Loans', 'Used Cars', 'Bowling', 'Popcorn & Pop', 'Runoff Boats', 'Hubcap World', 'Dentist', 'Vacuums', 'Pizza', 'Gyros'];
 const BOARDS = ['HIT ONE?|SO DID WE.|Alignment Barn', 'YOUR ROAD|YOUR PROBLEM', 'CAUTION|ROAD EVENTUALLY', 'NEW SHOCKS|YOU KNOW WHY|Shocks & Struts', 'WE FILLED IT|IT CAME BACK', 'STREETCAR COMING|CARS LEAVING', 'IS IT A LAKE?|NO. IT IS 72ND ST.', 'THE GOOD LIFE|THE BAD LANE'];
