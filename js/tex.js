@@ -38,6 +38,20 @@ function paintRoad(lanes, hw) {
     for (const x of [0, W - .55 * px]) { g.fillStyle = 'rgba(150,146,136,.75)'; g.fillRect(x, 0, .55 * px, Hh); g.fillStyle = 'rgba(40,34,26,.35)'; g.fillRect(x ? x - 8 : .55 * px, 0, 8, Hh); }
   });
 }
+// one-way roads: yellow line on the left, white on the right, every lane the same way
+function paintOneWay(lanes, wide) {
+  const W = 512, Hh = 2048, px = W / wide, py = Hh / 56, r = rng(lanes * 31 + 5), at = m => (m + .35) * px;
+  return cnv(W, Hh, g => {
+    g.fillStyle = '#85827b'; g.fillRect(0, 0, W, Hh);
+    for (let i = 0; i < 24; i++) { const x = r() * W, y = r() * Hh, R2 = 60 + r() * 200, q = g.createRadialGradient(x, y, 0, x, y, R2), c = pick(r, ['52,52,54', '168,163,152', '62,61,60']), a = .06 + r() * .12; q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - R2, y - R2, 2 * R2, 2 * R2); }
+    for (let l = 0; l < lanes; l++) { const c = at(lanes === 1 ? 2.2 : .25 + 3.5 * (l + .5)); for (const o of [-.85, .85]) { const q = g.createLinearGradient(c + (o - .45) * px, 0, c + (o + .45) * px, 0); q.addColorStop(0, 'rgba(25,25,27,0)'); q.addColorStop(.5, 'rgba(40,40,42,.2)'); q.addColorStop(1, 'rgba(25,25,27,0)'); g.fillStyle = q; g.fillRect(c + (o - .45) * px, 0, .9 * px, Hh); } g.fillStyle = 'rgba(15,15,18,.12)'; g.fillRect(c - .15 * px, 0, .3 * px, Hh); }
+    for (let i = 0; i < 7; i++) { const w = (1 + r() * 2.4) * px, h = (1.5 + r() * 5) * py, x = r() * (W - w), y = r() * (Hh - h); g.fillStyle = `rgba(${pick(r, ['92,90,87', '150,146,137', '104,102,98'])},.3)`; g.fillRect(x, y, w, h); }
+    for (let y = 0; y < Hh; y += Hh / 8) { g.fillStyle = 'rgba(40,39,40,.45)'; g.fillRect(0, y + 3, W, 2); }
+    const line = (m, col) => { g.fillStyle = col; g.fillRect(at(m) - .06 * px, 0, .13 * px, Hh); }; line(.1, '#d9a520'); line(lanes === 1 ? 4.2 : .25 + 3.5 * lanes, 'rgba(222,220,212,.8)');
+    g.fillStyle = '#dedcd4'; for (let l = 1; l < lanes; l++) for (let y = 0; y < Hh; y += Hh / 5) g.fillRect(at(.25 + 3.5 * l) - .07 * px, y + 30, .14 * px, 3.6 * py);
+    speckle(g, W, Hh, 12000, ['rgba(133,130,123,.8)', 'rgba(112,110,105,.7)'], r, 2.4);
+  });
+}
 function paintBrickRoad() {
   const r = rng(5); return cnv(512, 1024, (g, W, h) => {
     g.fillStyle = '#4d3a33'; g.fillRect(0, 0, W, h);
@@ -97,13 +111,15 @@ function boardAtlas() {
     BOARDS.forEach((b, i) => { const x = (i % 2) * 512, y = (i >> 1) * 256, L = b.split('|'), c = [['#f3c51d', '#1c1a17'], ['#15396b', '#fff'], ['#e4631a', '#fff'], ['#f4efe2', '#a32018']][i % 4]; g.fillStyle = c[0]; g.fillRect(x, y, 512, 256); g.fillStyle = c[1]; L.forEach((t, k) => { let f = k === 2 ? 34 : 66; do { g.font = `900 ${f}px Overpass,Arial`; f -= 3; } while (g.measureText(t).width > 470); g.fillText(t, x + 256, y + (L.length === 3 ? [74, 146, 214][k] : [92, 170][k])); }); });
   });
 }
-// street-name blades: one row per road, white on green like the real ones
+// street-name blades: one cell per name, white on green like the real ones
+const NAMEX = new Map(), NCELL = { w: 256, h: 44, W: 2048, H: 0 };
 function nameAtlas() {
-  return cnv(1024, 4096, g => {
-    g.textBaseline = 'middle'; g.textAlign = 'center';
-    ROADS.forEach((r, i) => { const x = (i % 2) * 512, y = (i >> 1) * 112; g.fillStyle = '#0b6b3f'; g.fillRect(x, y, 512, 112); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(x + 8, y + 8, 496, 96); g.fillStyle = '#fff'; let f = 72; do { g.font = `700 ${f}px Overpass,Arial`; f -= 3; } while (g.measureText(r.name).width > 460); g.fillText(r.name, x + 256, y + 60); });
+  const add = n => NAMEX.has(n) || NAMEX.set(n, NAMEX.size); for (const n of NODES) if (n.real) for (const a of n.arms) add(a.road.name); for (const r of ROADS) if (r.link) add(r.name); const o = NCELL, rows = Math.ceil(NAMEX.size / 8); o.H = rows * o.h; const z = G.lite ? .6 : 1;
+  return cnv(o.W * z, Math.round(o.H * z), g => { g.scale(z, z); g.textBaseline = 'middle'; g.textAlign = 'center';
+    for (const [n, i] of NAMEX) { const x = i % 8 * o.w, y = (i >> 3) * o.h; g.fillStyle = '#0b6b3f'; g.fillRect(x, y, o.w, o.h); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.strokeRect(x + 3.5, y + 3.5, o.w - 7, o.h - 7); g.fillStyle = '#fff'; let f = 31, t = n.replace(/^Ramp to /, ''); do { g.font = `700 ${f}px Overpass,Arial`; f -= 1.5; } while (g.measureText(t).width > o.w - 22); g.fillText(t, x + o.w / 2, y + o.h / 2 + 2); }
   });
 }
+const nameUV = n => { const i = NAMEX.get(n), o = NCELL; if (i === undefined) return null; const u = i % 8 / 8, v = 1 - ((i >> 3) + 1) * o.h / o.H; return [u, v, u + 1 / 8, v + o.h / o.H]; };
 function workSign(lines, arrow) {
   return cnv(256, 256, g => {
     g.translate(128, 128); g.rotate(Math.PI / 4); g.fillStyle = '#f47b20'; g.beginPath(); g.roundRect(-88, -88, 176, 176, 12); g.fill(); g.strokeStyle = '#15130f'; g.lineWidth = 6; g.beginPath(); g.roundRect(-80, -80, 160, 160, 9); g.stroke(); g.rotate(-Math.PI / 4);
@@ -118,7 +134,7 @@ function rectSign(lines, bg, fg, w = 512, h = 256) {
 function stripes(a, b, w = 256, h = 64) { return cnv(w, h, g => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let x = -h; x < w + h; x += 64) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 32, h); g.lineTo(x + 32 + h, 0); g.lineTo(x + h, 0); g.fill(); } }); }
 
 function buildTextures() {
-  TEX.road = { 1: tex(paintBrickRoad()), 2: tex(paintRoad(2, 7.8)), 3: tex(paintRoad(3, 11.3)) }; TEX.road1 = tex(paintRoad(1, 6.2));
+  TEX.road = { 1: tex(paintBrickRoad()), 2: tex(paintRoad(2, 7.8)), 3: tex(paintRoad(3, 11.3)) }; TEX.road1 = tex(paintRoad(1, 6.2)); TEX.ow = [1, 2, 3, 4].map(n => tex(paintOneWay(n, (n === 1 ? 4.7 : n * 3.5 + .8) + .35)));
   const r = rng(21);
   TEX.sideS = tex(cnv(512, 512, g => { g.drawImage(IMG.concrete, 0, 0, 512, 512); g.fillStyle = 'rgba(74,72,70,.52)'; g.fillRect(0, 0, 512, 512); g.globalAlpha = .55; g.globalCompositeOperation = 'multiply'; g.drawImage(IMG.asphalt, 0, 0, 512, 512); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const r = rng(91); g.strokeStyle = 'rgba(28,27,26,.6)'; g.lineWidth = 2.2; for (let i = 0; i < 5; i++) { let x = r() * 512, y = r() * 512; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) g.lineTo(x += (r() - .5) * 70, y += (r() - .35) * 60); g.stroke(); } }));
   TEX.det = tex(IMG.asphalt, true, false); TEX.detN = tex(IMG.asphalt_n, true, false); TEX.crk = tex(IMG.cracks, true, false); TEX.grass = tex(IMG.grass); TEX.conc = tex(IMG.concrete); TEX.leaf = tex(IMG.leaves, false);
