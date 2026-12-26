@@ -33,12 +33,13 @@ SIDE.build = function (B, ci, cj) {
     if (Y[i] + Y[i + 1] > .4) continue; const wild = rural((X[i] + X[i + 1]) / 2, (Z[i] + Z[i + 1]) / 2);
     const tx = dx / L, tz = dz / L, ew = Math.abs(tx) > Math.abs(tz), c0 = C[i], c1 = C[i + 1];
     for (let q = Math.max(0, Math.ceil((c0 - 11) / 17)); 11 + q * 17 < c1; q++) { const t = 11 + q * 17 - c0, px = X[i] + tx * t, pz = Z[i] + tz * t; for (const sd of [-1, 1]) {
-      const r = rng(hash2(K[i] * 512 + q, sd * 7 + 91)); r(); const z = zoneAt(px, pz), town = z === 'downtown' || z === 'oldmarket' || z === 'midtown', ind = z === 'industry'; if (ind && q % 2) continue; const w = town ? 16.4 : ind ? 26 : 9.5 + r() * 3, d = town ? 14 : ind ? 18 : 8 + r() * 1.5, set = town ? 3.2 : ind ? 9 : 8 + r() * 2.5, o = hw + set + d / 2, x = px - tz * sd * o, zz = pz + tx * sd * o; if (!inn(x, zz) || r() < (wild ? .8 : .07)) continue;
+      const r = rng(hash2(K[i] * 512 + q, sd * 7 + 91)); r(); const z = zoneAt(px, pz), town = z === 'downtown' || z === 'oldmarket' || z === 'midtown', ind = z === 'industry'; if (ind && q % 2) continue; const w = town ? 16.4 : ind ? 26 : 9.5 + r() * 3, d = town ? 14 : ind ? 18 : 8 + r() * 1.5, set = town ? 3.2 : ind ? 9 : 8 + r() * 2.5, o = hw + set + d / 2, x = px - tz * sd * o, zz = pz + tx * sd * o; if (!inn(x, zz) || REAL.in(x, zz) || r() < (wild ? .8 : .07)) continue;
       const near = sideAt(x, zz), oth = sideGap(x, zz, K[i]); if (!near || near.d < o - 1.5 || oth < (ew ? d / 2 + 5 : w / 2 + (town ? 12 : 15))) continue; const h = nearRoad(x, zz); if (h && h.edge < w / 2 + 9 || !this.free(x, zz, w * .5 + 1.5) || landAtXZ(x, zz) === 2 || shore(x, zz, 13)) continue;
       const f = [tz * sd, -tx * sd]; boxes.push({ x, z: zz, fx: f[0], fz: f[1], hx: w / 2, hz: d / 2 }); B.frame(x, H(x, zz) - .1, zz, f[0], f[1]); this.house(B, w, d, set, z, r, town, ind); } }
     // somebody always parks on the street
     for (let q = Math.ceil((c0 - 30) / 41); 30 + q * 41 < c1; q++) { if (q < 0) continue; const r = rng(hash2(K[i] * 512 + q, 4409)); r(); if (r() < (wild ? .97 : .45)) continue; const sd = r() < .5 ? 1 : -1, t = 30 + q * 41 - c0, px = X[i] + tx * t, pz = Z[i] + tz * t, o = (hw - 1.15) * sd, x = px - tz * o, z = pz + tx * o; if (!inn(x, z) || sideGap(px, pz, K[i]) < 9) continue; const h = nearRoad(px, pz); if (h && h.edge < 11) continue; B.frame(x, H(x, z), z, tx * sd, tz * sd); B.car(0, 0, 0, pick(r, CARS)); boxes.push({ x, z, fx: tx, fz: tz, hx: .95, hz: 2.2, car: 1 }); }
   }
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of REAL.near(ci + i, cj + j)) if (b.x > x0 - 22 && b.x < x1 + 22 && b.z > z0 - 22 && b.z < z1 + 22) boxes.push(...b.box);
   return boxes;
 };
 const C_ = h => C(h);

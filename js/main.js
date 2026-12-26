@@ -70,9 +70,10 @@ function fillTrees() {
 function dropChunk(k, c) { scene.remove(c); c.children.forEach(m => m.geometry.dispose()); chunks.delete(k); }
 let JOB = null; // the block being built, a couple of milliseconds a frame
 function stream(x, z, all) {
+  REAL.want(x, z);
   if (all) JOB = null; else if (JOB) { const t = performance.now(); let q; do q = JOB.g.next(); while (!q.done && performance.now() - t < 2); if (q.done) { if (!chunks.has(JOB.k)) { chunks.set(JOB.k, q.value); scene.add(q.value); } JOB = null; fillTrees(); } return; }
   const a = Math.floor(x / CHUNK), b = Math.floor(z / CHUNK), rad = SKY[skyNow].far < 600 || G.lite ? 2 : 3, want = []; for (let i = -rad; i <= rad; i++) for (let j = -rad; j <= rad; j++) { const d = Math.hypot((a + i + .5) * CHUNK - x, (b + j + .5) * CHUNK - z); if (d < rad * CHUNK + 40) want.push([d, a + i, b + j]); } want.sort((p, q) => p[0] - q[0]); let made = 0; const keep = new Set();
-  for (const [, i, j] of want) { const k = cellKey(i, j); keep.add(k); if (!chunks.has(k) && !all && chunks.size) { if (!JOB) JOB = { k, g: chunkJob(i, j, G.season || 'spring') }; } else if (!chunks.has(k)) { const c = buildChunk(i, j, G.season || 'spring'); chunks.set(k, c); scene.add(c); made++; } } for (const [k, c] of chunks) if (!keep.has(k)) { const q = c.children[0]; dropChunk(k, c); made++; } if (made) fillTrees();
+  for (const [, i, j] of want) { const k = cellKey(i, j); keep.add(k); if (REAL.wait(i, j)) continue; if (!chunks.has(k) && !all && chunks.size) { if (!JOB) JOB = { k, g: chunkJob(i, j, G.season || 'spring') }; } else if (!chunks.has(k)) { const c = buildChunk(i, j, G.season || 'spring'); chunks.set(k, c); scene.add(c); made++; } } for (const [k, c] of chunks) if (!keep.has(k)) { const q = c.children[0]; dropChunk(k, c); made++; } if (made) fillTrees();
 }
 
 // ---------- beacon, turn arrows, particles, skids, rain ----------

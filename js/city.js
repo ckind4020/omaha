@@ -120,7 +120,7 @@ function layChunk(ci, cj) { // every square works itself out alone, so the city 
       else if (q() < .1 && !wild) Object.assign(l, { type: 'apart', w: 26, d: 14, h: 9.6, set: 13 });
       else if (q() < .025) Object.assign(l, { type: 'church', w: 12, d: 22, h: 8, set: 14 });
       else Object.assign(l, { type: 'house', w: 9 + q() * 4, d: 8 + q() * 2.5, h: q() < .5 ? 3.1 : 5.7, set: 9.5 + q() * 4 });
-      const c = r.at(s + l.w / 2, side * (kerb + l.set + l.d / 2)), rad = Math.hypot(l.w, l.d) / 2;
+      const c = r.at(s + l.w / 2, side * (kerb + l.set + l.d / 2)), rad = Math.hypot(l.w, l.d) / 2; if (REAL.in(c.x, c.z)) { s += 12; continue; }
       const gap = l.type === 'house' ? 7 : l.set - .4, r2 = l.set < 6 ? Math.max(l.w, l.d) * .52 : Math.max(rad * .9 + (l.lot ? 3 : 0), l.lot ? l.w * .6 : 0), ok = inn(c.x, c.z, r2 * .86) && !soft(c.x, c.z, rad) && (l.set < 6 ? fits(c.x, c.z, Math.min(l.w, l.d) * .55 + Math.abs(l.w - l.d) * .3, Math.min(l.w, l.d) / 2 + 2.4) : fits(c.x, c.z, rad * .86, l.d / 2 + Math.min(gap, 7)));
       if (ok) {
         l.x = c.x; l.z = c.z; l.r = r2; l.fx = side * c.tz; l.fz = -side * c.tx;
@@ -134,7 +134,7 @@ function layChunk(ci, cj) { // every square works itself out alone, so the city 
       s += 6;
     }
     // a second row of houses, so side yards don't look onto nothing
-    const q2 = rng(hash2(r.id * 31 + a, side * 7 + 90)); for (let s = Math.max(S0, 20); s < S1; s += 17 + q2() * 6) { const back = 52 + q2() * 8, c = r.at(s, side * (kerb + back)), z = zoneAt(c.x, c.z), sd = q2(), w = 9 + q2() * 3, h = q2() < .5 ? 3.1 : 5.7, fl = q2() < .5 ? 1 : -1; if (z === 'downtown' || z === 'oldmarket' || z === 'industry' || rural(c.x, c.z) || !inn(c.x, c.z, 6.5) || soft(c.x, c.z, 8)) continue; if (sideGap(c.x, c.z) > 60 && fits(c.x, c.z, 7.5, 12)) mine.push(addLot({ type: 'house', zone: z, seed: sd * 1e9 | 0, w, d: 9, h, x: c.x, z: c.z, r: 7.5, fx: side * c.tz * fl, fz: -side * c.tx * fl })); }
+    const q2 = rng(hash2(r.id * 31 + a, side * 7 + 90)); for (let s = Math.max(S0, 20); s < S1; s += 17 + q2() * 6) { const back = 52 + q2() * 8, c = r.at(s, side * (kerb + back)), z = zoneAt(c.x, c.z), sd = q2(), w = 9 + q2() * 3, h = q2() < .5 ? 3.1 : 5.7, fl = q2() < .5 ? 1 : -1; if (REAL.in(c.x, c.z) || z === 'downtown' || z === 'oldmarket' || z === 'industry' || rural(c.x, c.z) || !inn(c.x, c.z, 6.5) || soft(c.x, c.z, 8)) continue; if (sideGap(c.x, c.z) > 60 && fits(c.x, c.z, 7.5, 12)) mine.push(addLot({ type: 'house', zone: z, seed: sd * 1e9 | 0, w, d: 9, h, x: c.x, z: c.z, r: 7.5, fx: side * c.tz * fl, fz: -side * c.tx * fl })); }
   } }
   chunkLots.set(key, mine); for (const l of mine) if (l.type === 'gas') solid(l.x - l.fx * 7, l.z - l.fz * 7, l.fx, l.fz, 16, 8); else solid(l.x, l.z, l.fx, l.fz, l.w, l.d);
 }
@@ -322,6 +322,8 @@ function* chunkJob(ci, cj, season) {
   const B = new Builder(), grp = new THREE.Group(), x0 = ci * CHUNK, z0 = cj * CHUNK, r = rng(hash2(ci, cj)), trees = [];
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { layChunk(ci + i, cj + j); yield; } pave(B, ci, cj); yield;
   for (const l of chunkLots.get(cellKey(ci, cj)) || []) { buildLot(B, l); yield; }
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = REAL.L.get(cellKey(ci + i, cj + j)); if (l && !l.done) { let n = 0; for (const b of l) if (!b.box) { REAL.prep(b); if (++n % 25 === 0) yield; } REAL.near(ci + i, cj + j); yield; } }
+  { let n = 0; for (const b of REAL.near(ci, cj)) { REAL.one(B, b); if (++n % 6 === 0) yield; } }
   const boxes = SIDE.boxes = SIDE.build(B, ci, cj); yield;
   // terrain
   const LD = LAND.d, lx = Math.round((x0 - LAND.x0) / LD), lz = Math.round((z0 - LAND.z0) / LD), wetc = (i, j) => { const a = lx + i, b = lz + j; return a >= 0 && b >= 0 && a < LAND.w && b < LAND.h && LAND.a[b * LAND.w + a] === 1; }; let lake = false; for (let i = -1; i <= 28 && !lake; i++) for (let j = -1; j <= 28; j++) if (wetc(i, j)) { lake = true; break; }
@@ -331,7 +333,7 @@ function* chunkJob(ci, cj, season) {
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = k0 + i * (N + 1) + j; G.i.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
   if (lake) { const W = B.k('water'), c = C('#ffffff'), p = (i, j) => { const x = x0 + i * LD, z = z0 + j * LD; return [x, H(x, z) - 1.3, z]; }; for (let i = 0; i < 28; i++) for (let j = 0; j < 28; j++) { let w = false; for (let u = -1; u <= 1 && !w; u++) for (let v = -1; v <= 1; v++) if (wetc(i + u, j + v)) { w = true; break; } if (w) W.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), [0, 1, 0], [0, 0, 1, 0, 1, 1, 0, 1], c); } }
   // trees
-  yield; for (let i = 0; i < 175; i++) { if (i % 20 === 19) yield; const x = x0 + r() * CHUNK, z = z0 + r() * CHUNK, zn = zoneAt(x, z), h = nearRoad(x, z); if ((zn === 'downtown' || zn === 'oldmarket' || zn === 'industry') && r() < .93) continue; if (shore(x, z, 8) || (h && h.edge < 4.2) || sideGap(x, z) < 1.8 || SIDE.hit(x, z, 2.2)) continue; if (farm && r() < .8) continue; let bad = false; for (const q of RESERVED) if (Math.hypot(q.x - x, q.z - z) < q.r * (q.r === 72 || q.r === 60 ? .5 : 1)) { bad = true; break; } if (bad) continue; const a = Math.floor(x / OC), b = Math.floor(z / OC); out: for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const l of occ.get(cellKey(a + u, b + v)) || []) { const dx = x - l.x, dz = z - l.z, lx = Math.abs(dx * l.fz - dz * l.fx), lz = dx * l.fx + dz * l.fz; if (lx < l.w / 2 + 2 && lz > -l.d / 2 - 2 && lz < l.d / 2 + (l.lot ? l.set : 2.5)) { bad = true; break out; } } if (bad) continue; trees.push({ x, z, y: H(x, z) - .4, s: .75 + r() * .7, k: r() < .2 ? 1 : 0, a: r() * 6.28, c: r() }); }
+  yield; for (let i = 0, n = REAL.in(x0 + CHUNK / 2, z0 + CHUNK / 2) ? 520 : 175; i < n; i++) { if (i % 20 === 19) yield; const x = x0 + r() * CHUNK, z = z0 + r() * CHUNK, zn = zoneAt(x, z), h = nearRoad(x, z); if ((zn === 'downtown' || zn === 'oldmarket' || zn === 'industry') && r() < .93) continue; if (shore(x, z, 8) || (h && h.edge < 4.2) || sideGap(x, z) < 1.8 || SIDE.hit(x, z, 2.2)) continue; if (farm && r() < .8) continue; let bad = false; for (const q of RESERVED) if (Math.hypot(q.x - x, q.z - z) < q.r * (q.r === 72 || q.r === 60 ? .5 : 1)) { bad = true; break; } if (bad) continue; const a = Math.floor(x / OC), b = Math.floor(z / OC); out: for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const l of occ.get(cellKey(a + u, b + v)) || []) { const dx = x - l.x, dz = z - l.z, lx = Math.abs(dx * l.fz - dz * l.fx), lz = dx * l.fx + dz * l.fz; if (lx < l.w / 2 + 2 && lz > -l.d / 2 - 2 && lz < l.d / 2 + (l.lot ? l.set : 2.5)) { bad = true; break out; } } if (bad) continue; trees.push({ x, z, y: H(x, z) - .4, s: .75 + r() * .7, k: r() < .2 ? 1 : 0, a: r() * 6.28, c: r() }); }
   // junction poles, mast arms, street names
   yield;
   for (const n of nodesIn(ci, cj)) if (n.real) buildSignals(B, n);
